@@ -84,6 +84,7 @@ Also:
 
 - Upload `data/hv_http_status.csv` as lookup `hv_http_status_lookup` in the **CLASS: Intermediate** app (needed for Lab 13).
 - Run `python3 tools/ip_lookup_server.py` before Lab 12.
+- Lab 18 Task 4 uses `| delete`. Give students the `can_delete` role: Settings > Users > edit user > add `can_delete`.
 - Validate every lab search: `python3 tools/validate_labs.py`
 - Rebuild decks after editing `tools/course_content.py`: `python3 tools/build_presentations.py`
 

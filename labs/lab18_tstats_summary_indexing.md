@@ -86,7 +86,7 @@ summary you wrote yourself.
     | tstats summariesonly=false count from datamodel=Harborview_Web by Web.action
     ```
 
-    Do the counts match? ________ If the first is lower, why?
+    Do the counts match, or nearly? ________ If the first is lower, why?
     ______________________
 
 14. Compare durations with step 8. ________
@@ -136,8 +136,8 @@ run reads every sales event. Compute it once and store the result.
     | delete
     ```
 
-    `delete` needs the `can_delete` role. If it reports no permission, ask your
-    instructor. This is also why a production summary search writes only the
+    `delete` needs the `can_delete` role. If it reports insufficient privileges,
+    ask your instructor. This is also why a production summary search writes only the
     **previous** period, on a schedule, once.
 
 22. Save step 17 as a report named **L18S4**, and from **Edit → Edit Schedule**
@@ -190,7 +190,7 @@ events are read; `tstats` answers from the index's tsidx files.
 the tsidx files. `tstats` cannot see it. This is the main limit of `tstats` on raw
 indexes, and the reason data models can be accelerated.
 
-**Step 13** — They should match once the build is complete. With
+**Step 13** — They should match, or differ by a handful of events at the edge of the summary range, once the build is complete. With
 `summariesonly=true` Splunk reads only what has been summarised, so a model still
 building, or a time range wider than the summary range, returns fewer events.
 `summariesonly=false` falls back to the raw data for the rest, which is complete

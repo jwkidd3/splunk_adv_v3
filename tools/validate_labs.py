@@ -69,9 +69,15 @@ GENERATING = re.compile(
 # or permanently because the lab is teaching why they fail. Keyed by lab
 # filename stem; the value is a marker identifying the block and the reason.
 DEFERRED = {
-    "lab17": [('where scope="external"',
+    "lab16": [("| head 1 | table _raw",
+               "returns exactly one event, which the row counter treats as empty")],
+    "lab17": [("streamstats window=7 avg(revenue) as avg_7d stdev",
+               "zero outlier days is a legitimate answer"),
+              ('where scope="external"',
                "may legitimately be empty - firewall src_ip values are internal")],
-    "lab18": [("index=summary source=hv_daily_revenue",
+    "lab18": [("by status",
+               "intentionally empty - status is not an indexed field"),
+              ("index=summary source=hv_daily_revenue",
                "empty until Task 4 step 17 writes the summary"),
               ("summariesonly=true",
                "empty until the model acceleration from Task 3 has built")],

@@ -46,6 +46,7 @@ The device is buried in the user-agent string.
 
    ```
    index=web sourcetype=access_combined
+   | rex "\((?<device>[^;)]+)[;)]"
    | rex "\"\s(?<resp_ms>\d+)\s*$"
    | stats count, avg(resp_ms) as avg_ms, perc95(resp_ms) as p95_ms by device
    | eval avg_ms=round(avg_ms,0)
