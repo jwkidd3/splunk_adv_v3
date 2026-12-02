@@ -145,11 +145,14 @@
 <section><h2><span class="emoji">&#129513;</span> Multivalue Fields</h2><ul><li><code>values()</code> distinct and sorted; <code>list()</code> every value in order (capped at 100)</li><li><code>mvcount</code>, <code>mvjoin</code>, <code>mvindex</code>, <code>mvfilter</code> work on one field's values</li><li><code>mvexpand</code> turns one event with many values into many events with one</li></ul><pre><code class="spl">index=sales sourcetype=vendor_sales
 | stats values(product_name) as products by channel
 | mvexpand products</code></pre></section>
+<section><h2><span class="emoji">&#127758;</span> Locating Addresses</h2><pre><code class="spl">index=web sourcetype=access_combined action=purchase status=200
+| iplocation clientip
+| geostats count by Country</code></pre><ul><li><code>iplocation</code> adds <code>City</code>, <code>Region</code>, <code>Country</code>, <code>lat</code> and <code>lon</code> from a database bundled with Splunk</li><li><code>geostats</code> aggregates by coordinates for the Cluster Map</li><li>Filter first (<code>cidrmatch</code>, <code>where</code>), locate second</li></ul><div class="note">Private and reserved addresses resolve to nothing. <code>fillnull</code> them or filter them out before you map.</div></section>
 <section class="lab-callout" data-background-color="#134e4a">
 <div>
 <h1><span class="emoji">&#128300;</span> Hands-On: Advanced eval and Statistics</h1>
 <h2><span class="emoji">&#128640;</span> Lab 17</h2>
-<div class="panel"><h3>What you will build</h3><ul><li>Compute each product's share of revenue with <code>eventstats</code></li><li>Build a running total and a seven-day moving average</li><li>Time a user's second failed login with <code>streamstats</code></li><li>Classify traffic with <code>case</code> and <code>cidrmatch</code></li><li>Join, expand and count multivalue fields</li></ul></div>
+<div class="panel"><h3>What you will build</h3><ul><li>Compute each product's share of revenue with <code>eventstats</code></li><li>Build a running total and a seven-day moving average</li><li>Time a user's second failed login with <code>streamstats</code></li><li>Classify traffic with <code>case</code> and <code>cidrmatch</code></li><li>Join, expand and count multivalue fields</li><li>Locate purchasing addresses with <code>iplocation</code> and <code>geostats</code></li></ul></div>
 <div class="kicker">Every row keeps its detail and gains context.</div>
 </div>
 </section>

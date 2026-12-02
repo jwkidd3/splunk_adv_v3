@@ -140,6 +140,58 @@ login to follow their first.
 
 20. Save as **L17S5**.
 
+## Task 6 — Locating addresses
+
+**Scenario:** where in the world are the people buying from the store, and which
+of our own firewall traffic is not internal at all?
+
+21. Over **Last 7 days**, resolve the purchasing addresses.
+
+    ```
+    index=web sourcetype=access_combined action=purchase status=200
+    | iplocation clientip
+    | stats count by Country
+    | sort - count
+    ```
+
+    Check the Fields sidebar for `City`, `Region`, `lat` and `lon`.
+
+22. Plot them. Change the visualization to **Cluster Map** if it does not
+    appear automatically.
+
+    ```
+    index=web sourcetype=access_combined action=purchase status=200
+    | iplocation clientip
+    | geostats count by Country
+    ```
+
+23. Some events get no location. Count them.
+
+    ```
+    index=web sourcetype=access_combined action=purchase status=200
+    | iplocation clientip
+    | stats count(eval(isnull(Country))) as unlocated, count as total
+    ```
+
+    ________ of ________. What kind of address does `iplocation` fail on, and
+    what would you do about it before mapping? ______________________
+
+24. Combine it with Task 4. Locate only the **external** firewall sources and see
+    which countries they come from.
+
+    ```
+    index=network sourcetype=firewall action=blocked
+    | eval scope=if(cidrmatch("10.0.0.0/8", src_ip), "internal", "external")
+    | where scope="external"
+    | iplocation src_ip
+    | stats count by Country
+    | sort - count
+    ```
+
+    Is the result empty? ________ Why might it be? ______________________
+
+25. Save step 22 as **L17S6**.
+
 ## The saved searches
 
 <details>
@@ -193,6 +245,14 @@ index=sales sourcetype=sales_entries
 | eval products=mvjoin(products, ", ")
 ```
 
+**L17S6** — **Last 7 days**
+
+```
+index=web sourcetype=access_combined action=purchase status=200
+| iplocation clientip
+| geostats count by Country
+```
+
 </details>
 
 ## Answers
@@ -219,5 +279,15 @@ unless you handle it.
 **Step 19** — `values()` returns each distinct value once, sorted. `list()` keeps
 duplicates and original order, and is capped at 100 values. Use `values()` for
 "which" and `list()` for "in what order".
+
+**Step 23** — Private and reserved addresses (such as 10.x.x.x) have no location,
+and so do public addresses missing from the bundled database. Filter them out, or
+`fillnull value="Unknown" Country`, before mapping so they do not form an
+unlabelled bucket.
+
+**Step 24** — Probably empty or very small. The firewall's `src_ip` values in this
+dataset are internal 10.x.x.x addresses, so the `where scope="external"` filter
+removes nearly everything. The exercise is the pipeline: filter first, locate
+second, so `iplocation` never sees addresses it cannot resolve.
 
 </details>

@@ -63,7 +63,7 @@ CONCEPTS = {
     "lab14": ["subsearch", "dedup", "NOT", "10,000"],
     "lab15": ["join", "append", "union", "stats"],
     "lab16": ["rex", "max_match", "regex", "sed"],
-    "lab17": ["eventstats", "streamstats", "case", "cidrmatch", "mvexpand"],
+    "lab17": ["eventstats", "streamstats", "case", "cidrmatch", "mvexpand", "iplocation", "geostats"],
     "lab18": ["tstats", "summariesonly", "collect", "acceleration"],
 }
 

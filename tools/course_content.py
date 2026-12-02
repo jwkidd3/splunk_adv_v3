@@ -1520,13 +1520,26 @@ MODULES = [
             '| stats values(product_name) as products by channel\n'
             '| mvexpand products')]},
 
+  {"emoji": "&#127758;", "h": "Locating Addresses", "body": [
+    ("spl", f'{WEB} action=purchase status=200\n'
+            '| iplocation clientip\n'
+            '| geostats count by Country'),
+    ("ul", ["<code>iplocation</code> adds <code>City</code>, <code>Region</code>, "
+            "<code>Country</code>, <code>lat</code> and <code>lon</code> from a "
+            "database bundled with Splunk",
+            "<code>geostats</code> aggregates by coordinates for the Cluster Map",
+            "Filter first (<code>cidrmatch</code>, <code>where</code>), locate second"]),
+    ("note", "Private and reserved addresses resolve to nothing. "
+             "<code>fillnull</code> them or filter them out before you map.")]},
+
   {"type": "lab", "lab": "Lab 17", "h": "Advanced eval and Statistics",
    "builds": [
      "Compute each product's share of revenue with <code>eventstats</code>",
      "Build a running total and a seven-day moving average",
      "Time a user's second failed login with <code>streamstats</code>",
      "Classify traffic with <code>case</code> and <code>cidrmatch</code>",
-     "Join, expand and count multivalue fields"],
+     "Join, expand and count multivalue fields",
+     "Locate purchasing addresses with <code>iplocation</code> and <code>geostats</code>"],
    "kicker": "Every row keeps its detail and gains context."},
  ]},
 
