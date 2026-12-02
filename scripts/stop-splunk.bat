@@ -2,7 +2,7 @@
 REM Stop Splunk Enterprise container
 REM Windows
 
-set SPLUNK_CONTAINER=splunk-course
+set SPLUNK_CONTAINER=splunk
 
 echo ==========================================
 echo Stopping Splunk Enterprise

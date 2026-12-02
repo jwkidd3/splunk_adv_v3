@@ -2,7 +2,7 @@
 # Cleanup Splunk Enterprise container and data
 # Mac/Linux
 
-SPLUNK_CONTAINER="splunk-course"
+SPLUNK_CONTAINER="splunk"
 
 echo "=========================================="
 echo "Cleanup Splunk Enterprise"

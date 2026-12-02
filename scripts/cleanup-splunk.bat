@@ -2,7 +2,7 @@
 REM Cleanup Splunk Enterprise container and data
 REM Windows
 
-set SPLUNK_CONTAINER=splunk-course
+set SPLUNK_CONTAINER=splunk
 
 echo ==========================================
 echo Cleanup Splunk Enterprise

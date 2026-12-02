@@ -4,8 +4,8 @@
 
 set -e
 
-SPLUNK_CONTAINER="splunk-course"
-SPLUNK_IMAGE="splunk/splunk:latest"
+SPLUNK_CONTAINER="splunk"
+SPLUNK_IMAGE="splunk/splunk:10.4.3"
 SPLUNK_PASSWORD="password"
 SPLUNK_WEB_PORT=8000
 SPLUNK_MGMT_PORT=8089

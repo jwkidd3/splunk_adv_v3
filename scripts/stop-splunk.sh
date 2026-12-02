@@ -2,7 +2,7 @@
 # Stop Splunk Enterprise container
 # Mac/Linux
 
-SPLUNK_CONTAINER="splunk-course"
+SPLUNK_CONTAINER="splunk"
 
 echo "=========================================="
 echo "Stopping Splunk Enterprise"

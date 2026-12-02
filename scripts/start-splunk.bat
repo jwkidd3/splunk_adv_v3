@@ -4,8 +4,8 @@ REM Windows
 
 setlocal enabledelayedexpansion
 
-set SPLUNK_CONTAINER=splunk-course
-set SPLUNK_IMAGE=splunk/splunk:latest
+set SPLUNK_CONTAINER=splunk
+set SPLUNK_IMAGE=splunk/splunk:10.4.3
 set SPLUNK_PASSWORD=password
 set SPLUNK_WEB_PORT=8000
 set SPLUNK_MGMT_PORT=8089
