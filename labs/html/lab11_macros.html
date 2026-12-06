@@ -45,14 +45,14 @@ syntax error, and the message you get back will not say so clearly.</p>
 twice.</p></li>
 <li><p>Go to <strong>Settings → Advanced search → Search macros</strong>
 and click <strong>New Search Macro</strong>.</p></li>
-<li><p>Set Destination app to <code>splunk_intadv</code>, Name to
+<li><p>Set Destination app to <code>splunk_adv</code>, Name to
 <code>europe_sales</code>, and paste the search into
 <strong>Definition</strong>. Save.</p></li>
 </ol>
 <h2 id="task-2--use-it">Task 2 — Use it</h2>
 <ol start="6" type="1">
-<li><p>Back in the <strong>CLASS: Intermediate</strong> app, over
-<strong>Last 30 days</strong>, run:</p>
+<li><p>Back in the <strong>splunk_adv</strong> app, over <strong>Last 30
+days</strong>, run:</p>
 <pre><code>`europe_sales`</code></pre>
 <blockquote>
 <p>Those are backticks, not apostrophes. This is the single most common
@@ -77,7 +77,7 @@ arguments</h2>
 currency name, symbol and rate.</p></li>
 <li><p>Create a new macro named
 <strong><code>to_currency(3)</code></strong> in
-<code>splunk_intadv</code>.</p></li>
+<code>splunk_adv</code>.</p></li>
 <li><p>Definition:</p>
 <pre><code>stats sum(price) as USD by product_name
 | eval $currency$ = &quot;$symbol$&quot; . tostring(round(USD*$rate$, 2), &quot;commas&quot;),

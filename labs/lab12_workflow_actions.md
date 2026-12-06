@@ -30,7 +30,7 @@ standard library.
 
    | Field | Value |
    | ----- | ----- |
-   | Destination app | `splunk_intadv` |
+   | Destination app | `splunk_adv` |
    | Name | `lookup_src_ip` |
    | Label | `Look up IP: $src_ip$` |
    | Apply only to the following fields | `src_ip` |
@@ -65,7 +65,7 @@ abuse-reporting system rather than copying it by hand.
 
    | Field | Value |
    | ----- | ----- |
-   | Destination app | `splunk_intadv` |
+   | Destination app | `splunk_adv` |
    | Name | `report_abuse_ip` |
    | Label | `Report IP: $src_ip$` |
    | Apply only to the following fields | `src_ip` |
@@ -106,13 +106,13 @@ abuse-reporting system rather than copying it by hand.
 
     | Field | Value |
     | ----- | ----- |
-    | Destination app | `splunk_intadv` |
+    | Destination app | `splunk_adv` |
     | Name | `search_failures_by_ip` |
     | Label | `Failed logins from $src_ip$` |
     | Apply only to the following fields | `src_ip` |
     | Action type | **search** |
     | Search string | `index=security sourcetype=linux_secure "Failed password" src_ip=$src_ip$` |
-    | Run in app | `splunk_intadv` |
+    | Run in app | `splunk_adv` |
     | Run search in | New window |
     | Use the same time range | ticked |
 

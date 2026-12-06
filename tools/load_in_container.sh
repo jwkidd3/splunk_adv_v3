@@ -6,7 +6,7 @@ set -euo pipefail
 
 SPLUNK=/opt/splunk/bin/splunk
 AUTH="${AUTH:-admin:password}"
-APP="${APP:-splunk_intadv}"
+APP="${APP:-splunk_adv}"
 APPDIR="/opt/splunk/etc/apps/$APP"
 ROOT=/tmp/course
 DATA="$ROOT/data"

@@ -163,7 +163,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--container", default=os.environ.get("CONTAINER", "splunk"))
     ap.add_argument("--auth", default=os.environ.get("AUTH", "admin:password"))
-    ap.add_argument("--app", default=os.environ.get("APP", "splunk_intadv"),
+    ap.add_argument("--app", default=os.environ.get("APP", "splunk_adv"),
                     help="Splunk app context; the course config lives in an "
                          "app, so searching from 'search' misses its lookups")
     ap.add_argument("--window", default="-40d",

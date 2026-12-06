@@ -69,7 +69,7 @@ def main():
     ap.add_argument("spl", nargs="?")
     ap.add_argument("--compare", help="file of label<TAB>search lines")
     ap.add_argument("--container", default=os.environ.get("CONTAINER", "splunk"))
-    ap.add_argument("--app", default=os.environ.get("APP", "splunk_intadv"))
+    ap.add_argument("--app", default=os.environ.get("APP", "splunk_adv"))
     ap.add_argument("--auth", default=os.environ.get("AUTH", "admin:password"))
     ap.add_argument("--window", default="-7d")
     args = ap.parse_args()

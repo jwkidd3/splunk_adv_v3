@@ -30,7 +30,7 @@ user something different.
 
    | Field | Value |
    | ----- | ----- |
-   | Destination app | `splunk_intadv` |
+   | Destination app | `splunk_adv` |
    | Name | `web_proxy_aliases` |
    | Apply to | sourcetype |
    | Named | `web_proxy` |
@@ -45,7 +45,7 @@ user something different.
    | Named | `firewall` |
    | Field aliases | `Username` = `user` |
 
-6. Return to the **CLASS: Intermediate** app, wait a moment, and re-run step 3.
+6. Return to the **splunk_adv** app, wait a moment, and re-run step 3.
 
    Do both sourcetypes now appear? ________
 
@@ -62,7 +62,7 @@ user something different.
 
    | Field | Value |
    | ----- | ----- |
-   | Destination app | `splunk_intadv` |
+   | Destination app | `splunk_adv` |
    | Apply to | sourcetype |
    | Named | `web_proxy` |
    | Name | `sc_megabytes` |

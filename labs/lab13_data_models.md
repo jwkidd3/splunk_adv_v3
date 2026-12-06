@@ -5,7 +5,7 @@
 **Scenario:** the VP of Sales wants to answer her own questions about store
 activity and has no intention of learning SPL.
 
-> Build this in the **CLASS: Intermediate** app. The automatic lookups you
+> Build this in the **splunk_adv** app. The automatic lookups you
 > created in Lab 1 live there, and a data model only sees what its own app
 > context provides — build it in Search & Reporting and `product_name` and
 > `categoryId` will not appear in the field list at all.
@@ -20,7 +20,7 @@ activity and has no intention of learning SPL.
    > alone; you are building your own.
 
 2. Title: `Store Activity`. Leave the auto-filled ID alone — it cannot be
-   blank. Set App to **CLASS: Intermediate**. Click **Create**.
+   blank. Set App to **splunk_adv**. Click **Create**.
 
 3. Click **Add Dataset > Root Event**.
 

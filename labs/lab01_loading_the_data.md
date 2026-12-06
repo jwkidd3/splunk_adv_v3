@@ -24,9 +24,8 @@ you will spend Lab 2 debugging a typo.
 ## Task 1 — Create the indexes
 
 1. Log in to Splunk at <http://localhost:8000> and switch to the
-   **CLASS: Intermediate** app. Close the usage-data notice if Splunk shows
-   one. In some **Destination app** menus this app appears by its folder name,
-   `splunk_intadv`.
+   **splunk_adv** app. Close the usage-data notice if Splunk shows
+   one.
 
 2. Go to **Settings → Indexes** and click **New Index**.
 
@@ -169,7 +168,7 @@ the later labs return product codes instead of product names.
 17. Go to **Settings → Lookups → Lookup table files** and click **New Lookup
     Table File**.
 
-18. Upload `data/hv_products.csv` into the **CLASS: Intermediate** app, with
+18. Upload `data/hv_products.csv` into the **splunk_adv** app, with
     destination filename `hv_products.csv`. Repeat for `data/hv_vendors.csv` and
     `data/hv_http_status.csv`, keeping each file's own name.
 

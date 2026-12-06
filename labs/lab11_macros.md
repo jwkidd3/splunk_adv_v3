@@ -31,12 +31,12 @@ converted into local currency, without learning SPL.
 4. Go to **Settings → Advanced search → Search macros** and click
    **New Search Macro**.
 
-5. Set Destination app to `splunk_intadv`, Name to `europe_sales`, and paste the
+5. Set Destination app to `splunk_adv`, Name to `europe_sales`, and paste the
    search into **Definition**. Save.
 
 ## Task 2 — Use it
 
-6. Back in the **CLASS: Intermediate** app, over **Last 30 days**, run:
+6. Back in the **splunk_adv** app, over **Last 30 days**, run:
 
    ```
    `europe_sales`
@@ -69,7 +69,7 @@ converted into local currency, without learning SPL.
 9. You are going to turn the second half into a macro taking the currency
    name, symbol and rate.
 
-10. Create a new macro named **`to_currency(3)`** in `splunk_intadv`.
+10. Create a new macro named **`to_currency(3)`** in `splunk_adv`.
 
 11. Definition:
 

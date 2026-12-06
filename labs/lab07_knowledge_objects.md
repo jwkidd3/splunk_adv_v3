@@ -28,7 +28,7 @@ Answer before you start.
 
 ## Task 1 — Inventory what exists
 
-4. Log in and switch to the **CLASS: Intermediate** app.
+4. Log in and switch to the **splunk_adv** app.
 
 5. Open **Settings**. Everything under the **KNOWLEDGE** heading is an object
    manager.
@@ -36,7 +36,7 @@ Answer before you start.
    > Older material calls this "Settings → Knowledge". There is no menu item
    > with that name — it is the column heading above the group of links.
 
-6. Click **All configurations**. Set **App context** to *CLASS: Intermediate*,
+6. Click **All configurations**. Set **App context** to *splunk_adv*,
    then to *All*.
 
    Objects in the class app ________  In all apps ________

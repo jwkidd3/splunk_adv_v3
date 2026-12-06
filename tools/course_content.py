@@ -118,7 +118,7 @@ MODULES = [
      ("ul", ["The data is generated relative to today",
              "If a search returns nothing, widen the range before you debug the SPL"])],
     [("h3", "Your app"),
-     ("ul", ["Work in the <strong>CLASS: Intermediate</strong> app",
+     ("ul", ["Work in the <strong>splunk_adv</strong> app",
              "Knowledge objects you create belong to that app unless you say otherwise",
              "Lab 13 is the exception and uses Search &amp; Reporting"]),
      ("warn", "This is not a production environment. Splunk's UI shifts between "
@@ -955,7 +955,7 @@ MODULES = [
     [("h3", "Saved as a macro"),
      ("ol", ["Name: <code>europe_sales</code>",
              "Definition: the search above",
-             "Destination app: <code>splunk_intadv</code>",
+             "Destination app: <code>splunk_adv</code>",
              "Save, then call it as <code>`europe_sales`</code>"]),
      ("note", "A macro is pure text substitution. Splunk pastes the definition in "
               "and then parses the result, so a macro can end mid-pipeline and the "
