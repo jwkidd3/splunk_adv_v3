@@ -1067,10 +1067,9 @@ MODULES = [
   {"type": "lab", "lab": "Lab 12", "h": "Creating and Using Workflow Actions",
    "builds": [
      "Build a GET action that looks up a source address",
-     "Build a POST action that submits the address and user to a reporting endpoint",
      "Build a search action that finds every failed login from that address",
      "Scope each one so it appears only where it makes sense"],
-   "kicker": "All three targets run locally, so the lab works with no internet "
+   "kicker": "Both targets run locally, so the lab works with no internet "
              "access at all."},
  ]},
 

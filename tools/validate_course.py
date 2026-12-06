@@ -58,7 +58,7 @@ CONCEPTS = {
     "lab09": ["alias", "calculated field"],
     "lab10": ["tag", "event type"],
     "lab11": ["macro", "backtick", "argument", "Validation"],
-    "lab12": ["workflow action", "GET", "POST", "search"],
+    "lab12": ["workflow action", "GET", "search"],
     "lab13": ["data model", "root event", "child", "Pivot", "lookup"],
     "lab14": ["subsearch", "dedup", "NOT", "10,000"],
     "lab15": ["join", "append", "union", "stats"],
