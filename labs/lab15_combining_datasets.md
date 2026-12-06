@@ -52,11 +52,16 @@ account belongs to. The firewall data knows departments. It calls the account
        [search index=network sourcetype=firewall
         | rename Username as user
         | stats values(Department) as dept by user]
+   | fillnull value="(none)" dept
    | stats count by user, dept
    | sort - count
    ```
 
-6. Some rows have no `dept`. What does `type=left` do that the default does
+   > The sample firewall data assigns departments at random, so a matched
+   > account lists many departments. Watch which accounts have none. `fillnull`
+   > keeps those in the table: `stats ... by` drops rows with an empty field.
+
+6. Some rows show `(none)` for `dept`. What does `type=left` do that the default does
    not? ______________________
 
 7. Change `type=left` to the default by removing it, and compare the row
@@ -125,8 +130,8 @@ account belongs to. The firewall data knows departments. It calls the account
             by productId
     ```
 
-    > Those parentheses are load-bearing. `AND` binds tighter than `OR` in
-    > SPL, so without them Splunk reads this as
+    > Those parentheses are load-bearing. In a search, `OR` binds tighter than
+    > the implied `AND`, so without them Splunk reads this as
     > `index=web AND sourcetype=access_combined AND (action=purchase OR
     > index=sales) AND sourcetype=sales_entries` — two sourcetypes at once,
     > which nothing satisfies. Drop them and run it: zero results, no error.
@@ -182,6 +187,7 @@ index=security sourcetype=linux_secure vendor_action=Failed
     [search index=network sourcetype=firewall
      | rename Username as user
      | stats values(Department) as dept by user]
+| fillnull value="(none)" dept
 | stats count by user, dept
 | sort - count
 ```
@@ -255,13 +261,13 @@ commands always come first.
 
 | Search | Elapsed | scanCount |
 | ------ | ------- | --------- |
-| L15S1 (`join`) | 0.169s | 2,115 |
-| Step 15 (`stats`) | 0.082s | 6,348 |
+| L15S1 (`join`) | under 1s | about 2,200 |
+| Step 15 (`stats`) | under 1s | about 7,000 |
 
 Read those scan figures carefully, because taken at face value they say the
 opposite of the truth. `join` reports only what its **outer** search read. The
-subsearch is a separate job, and it scanned another 4,233 events — and
-2,115 + 4,233 is exactly the 6,348 that the `stats` version reports honestly,
+subsearch is a separate job, and it scanned another 4,800 or so events —
+together, the total that the `stats` version reports honestly,
 in one number.
 
 The `join` did not do less work. It did the same work and told you about less

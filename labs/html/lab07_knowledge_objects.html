@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 7 — Working with Knowledge Objects</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-7--working-with-knowledge-objects">Lab 7 — Working with
+Knowledge Objects</h1>
+<p><strong>Module 7 · Introduction to Knowledge Objects</strong></p>
+<p>No new SPL. This lab is about the machinery every later lab depends
+on.</p>
+<h2 id="questions-first">Questions first</h2>
+<p>Answer before you start.</p>
+<ol type="1">
+<li><p>Which category does each object belong to — <em>data
+interpretation</em>, <em>data classification</em>, <em>data
+enrichment</em>, <em>normalization</em> or <em>datasets</em>?</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Category</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A field alias</td>
+<td></td>
+</tr>
+<tr>
+<td>An event type</td>
+<td></td>
+</tr>
+<tr>
+<td>A lookup</td>
+<td></td>
+</tr>
+<tr>
+<td>A field extraction</td>
+<td></td>
+</tr>
+<tr>
+<td>A data model</td>
+<td></td>
+</tr>
+<tr>
+<td>A tag</td>
+<td></td>
+</tr>
+<tr>
+<td>A workflow action</td>
+<td></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>You save a report and leave permissions alone. Who can see it?
+________</p></li>
+<li><p>Logged in with the <strong>power</strong> role, which sharing
+option is greyed out?</p>
+<hr /></li>
+</ol>
+<h2 id="task-1--inventory-what-exists">Task 1 — Inventory what
+exists</h2>
+<ol start="4" type="1">
+<li><p>Log in and switch to the <strong>CLASS: Intermediate</strong>
+app.</p></li>
+<li><p>Open <strong>Settings</strong>. Everything under the
+<strong>KNOWLEDGE</strong> heading is an object manager.</p>
+<blockquote>
+<p>Older material calls this "Settings → Knowledge". There is no menu
+item with that name — it is the column heading above the group of
+links.</p>
+</blockquote></li>
+<li><p>Click <strong>All configurations</strong>. Set <strong>App
+context</strong> to <em>CLASS: Intermediate</em>, then to
+<em>All</em>.</p>
+<p>Objects in the class app ________ In all apps ________</p></li>
+<li><p>Set <strong>Owner</strong> to your own user name. These are the
+reports you saved in Labs 2 through 5.</p></li>
+</ol>
+<h2 id="task-2--naming-conventions">Task 2 — Naming conventions</h2>
+<ol start="8" type="1">
+<li><p>Over <strong>Last 7 days</strong>, find server errors in the
+store.</p>
+<pre><code>index=web sourcetype=access_combined status&gt;=500
+| stats count by status, host</code></pre></li>
+<li><p>Save it twice: once as
+<strong><code>OPS_Report_WebServerErrors</code></strong>, once as
+<strong><code>L7S1</code></strong>.</p></li>
+<li><p>In <strong>Settings → Searches, reports, and alerts</strong>,
+type <code>OPS_</code> in the filter.</p>
+<p>Which name tells a colleague what the object is without opening
+it?</p>
+<hr /></li>
+<li><p>Now imagine three hundred objects in this list. Which name is
+findable?</p>
+<hr /></li>
+</ol>
+<h2 id="task-3--permissions">Task 3 — Permissions</h2>
+<ol start="12" type="1">
+<li><p>Find <code>OPS_Report_WebServerErrors</code> and click
+<strong>Permissions</strong>.</p></li>
+<li><p>Note that <strong>Display For</strong> is <strong>Owner</strong>
+— the default for everything new.</p></li>
+<li><p>Change it to <strong>App</strong>. The roles table activates.</p>
+<p>Roles with read ______________ Roles with write
+______________</p></li>
+<li><p>Try to click <strong>All Apps</strong>. What happens, and why?
+______________________</p></li>
+<li><p>Save.</p></li>
+</ol>
+<h2 id="task-4--why-permissions-matter-in-practice">Task 4 — Why
+permissions matter in practice</h2>
+<ol start="17" type="1">
+<li><p>In <strong>All configurations</strong>, set Owner and App context
+to <em>All</em>, and filter on <code>products</code>.</p>
+<p>You should find the lookup table file, the lookup definition, and the
+automatic lookup bound to <code>access_combined</code>.</p></li>
+<li><p>Open <strong>Permissions</strong> on the automatic lookup.</p>
+<p>Shared to the app, or globally? ______________________</p></li>
+<li><p>Suppose it had been left Private. Run this and predict what a
+<em>different</em> user would see:</p>
+<pre><code>index=web sourcetype=access_combined action=purchase
+| stats count by product_name</code></pre>
+<hr /></li>
+</ol>
+<h2 id="task-5--clean-up">Task 5 — Clean up</h2>
+<ol start="20" type="1">
+<li>Delete <code>L7S1</code>. Keep
+<code>OPS_Report_WebServerErrors</code>.</li>
+</ol>
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Question 1</strong> — Field alias: normalization. Event type:
+data classification. Lookup: data enrichment. Field extraction: data
+interpretation. Data model: datasets. Tag: normalization. Workflow
+action: data enrichment.</p>
+<p><strong>Question 2</strong> — Only you. New objects default to
+Display For: Owner.</p>
+<p><strong>Question 3</strong> — All Apps. Only admin can promote an
+object to global scope.</p>
+<p><strong>Step 1</strong> — | Object | Category | | ------ | -------- |
+| A field alias | Normalization | | An event type | Data classification
+| | A lookup | Data enrichment | | A field extraction | Data
+interpretation | | A data model | Datasets | | A tag | Normalization | |
+A workflow action | Data enrichment |</p>
+<p>Tags and aliases sit together under normalization, which surprises
+people who expect a tag to be classification. The test is what the
+object is <em>for</em>: a tag makes different sources agree on a word,
+an event type groups events by meaning.</p>
+<p><strong>Step 2</strong> — Only you. Everything new is
+<strong>Private</strong> — Display For is set to Owner — so a report you
+save and leave alone is invisible to the rest of the class.</p>
+<p><strong>Step 3</strong> — <strong>All apps</strong>. The power role
+can share an object to an app, but only admin can promote one to
+global.</p>
+<p><strong>Step 10</strong> — <code>OPS_Report_WebServerErrors</code>.
+<code>L7S1</code> does not contain <code>OPS_</code> and never
+appears.</p>
+<p><strong>Step 11</strong> — The prefixed one.
+<code>OPS_Report_WebServerErrors</code> says who owns it, what it is and
+what it covers, and one filter on <code>OPS_</code> collects the whole
+group. <code>L7S1</code> is findable only by somebody who already knows
+it exists, which is exactly the person who does not need to search for
+it.</p>
+<p><strong>Step 14</strong> — Every listed role gains read. Write stays
+with admin and the owner until granted explicitly.</p>
+<p><strong>Step 15</strong> — The button is greyed out for the power
+role. If yours is not, you are logged in as admin.</p>
+<p><strong>Step 18</strong> — Shared to the app — <strong>This app
+only</strong>, which is what Lab 1 step 21 had you set. Not global.</p>
+<p>App scope is enough here because everything that depends on it lives
+in the same app, including the data model you build in Lab 13. That is
+also the trap: build that model in Search &amp; Reporting instead and
+the lookup is invisible to it, so <code>product_name</code> and
+<code>categoryId</code> come back empty with no error.</p>
+<p><strong>Step 19</strong> — The search runs without error and returns
+no rows: <code>stats by</code> drops events with no
+<code>product_name</code>, and the enrichment never happened. No error,
+no warning — just a quietly wrong answer. This is why a privately scoped
+lookup is worse than a broken one.</p>
+</details>
+
+</body>
+</html>

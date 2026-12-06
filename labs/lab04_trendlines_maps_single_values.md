@@ -108,8 +108,8 @@ Five visualizations, five saved reports: L4S1 through L4S5.
     Change the visualization to **Cluster Map** if it does not appear
     automatically.
 
-20. Some events produce no location at all. What kind of address does
-    `iplocation` fail on, and what would you do about it in a real dashboard?
+20. In real data some events produce no location at all. What kind of address
+    does `iplocation` fail on, and what would you do about it in a real dashboard?
     ______________________
 
 21. Save as **L4S4**.
@@ -213,7 +213,8 @@ Twelve states. `geom` in step 13 then matches those names against the bundled
 US states geometry, so the spelling has to be the full state name.
 
 **Step 20** — Private, reserved and loopback addresses have no public
-geolocation. In a real dashboard, either filter them out before mapping or
+geolocation. (The course data uses only public addresses, so every purchase
+here resolves.) In a real dashboard, either filter them out before mapping or
 `fillnull` them into an explicit "Internal" bucket, so they are visibly
 excluded rather than silently missing.
 

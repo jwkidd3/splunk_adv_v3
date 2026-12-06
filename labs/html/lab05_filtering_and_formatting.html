@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 5 — Filtering Results and Manipulating Data</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-5--filtering-results-and-manipulating-data">Lab 5 —
+Filtering Results and Manipulating Data</h1>
+<p><strong>Module 5 · Filtering and Formatting Data</strong></p>
+<h2 id="task-1--daily-traffic-volume-in-megabytes">Task 1 — Daily
+traffic volume in megabytes</h2>
+<ol type="1">
+<li><p>Over <strong>Last 7 days</strong>, search the online store and
+total the bytes per day.</p>
+<pre><code>index=web sourcetype=access_combined
+| timechart span=1d sum(bytes) as bytes</code></pre></li>
+<li><p>Convert to megabytes with <code>eval</code>, rounded to two
+decimal places.</p>
+<pre><code>| eval MB = round(bytes/1048576, 2)</code></pre></li>
+<li><p>Show it as a <strong>Line Chart</strong> and set the X axis label
+to <code>Day</code>. Notice the raw <code>bytes</code> series is still
+plotted.</p></li>
+<li><p>Remove it.</p>
+<pre><code>| fields - bytes</code></pre></li>
+<li><p>Why divide by 1048576 rather than 1000000?
+______________________</p></li>
+<li><p>Save as <strong>L5S1</strong>.</p></li>
+</ol>
+<h2 id="task-2--get-to-post-ratio-per-server">Task 2 — GET to POST ratio
+per server</h2>
+<ol start="7" type="1">
+<li><p>Over <strong>Last 24 hours</strong>, count requests by host and
+method.</p>
+<pre><code>index=web sourcetype=access_combined
+| chart count over host by method</code></pre></li>
+<li><p>Add a ratio column, rounded to two places.</p>
+<pre><code>| eval Ratio = round(GET/POST, 2)</code></pre></li>
+<li><p>One host could in principle produce a null ratio. Under what
+circumstance, and how would you guard against it?
+______________________</p></li>
+<li><p>Save as <strong>L5S2</strong>.</p></li>
+</ol>
+<h2 id="task-3--accounts-with-repeated-failures">Task 3 — Accounts with
+repeated failures</h2>
+<ol start="11" type="1">
+<li><p>Over <strong>Last 24 hours</strong>, find failed logins and count
+them by account.</p>
+<pre><code>index=security sourcetype=linux_secure &quot;Failed password&quot;
+| stats count by user</code></pre>
+<blockquote>
+<p>An hour is too short a window for this question: the generated
+failures work out at roughly three an hour across all 125 accounts, so
+no single account reaches four. Over 24 hours a handful of accounts
+qualify; over 7 days, a couple of dozen or so.</p>
+</blockquote></li>
+<li><p>Keep only accounts with more than three, sorted descending.</p>
+<pre><code>| search count &gt; 3
+| sort - count</code></pre></li>
+<li><p>Swap <code>search</code> for <code>where</code> and confirm you
+get the same answer. Now change the field name's case in both. Which one
+still works, and why?</p>
+<hr /></li>
+<li><p>Save as <strong>L5S3</strong>.</p></li>
+</ol>
+<h2 id="task-4--classify-event-sizes">Task 4 — Classify event sizes</h2>
+<ol start="15" type="1">
+<li><p>Over <strong>Last 24 hours</strong>, classify each store request
+by response size: under 2000 bytes <em>Small</em>, 2000 to under 2500
+<em>Medium</em>, 2500 to under 3000 <em>Large</em>, 3000 and over
+<em>Extra Large</em>.</p>
+<pre><code>index=web sourcetype=access_combined
+| eval dataSize = case(bytes &lt; 2000,  &quot;Small&quot;,
+                       bytes &lt; 2500,  &quot;Medium&quot;,
+                       bytes &lt; 3000,  &quot;Large&quot;,
+                       true(),        &quot;Extra Large&quot;)</code></pre></li>
+<li><p>Count by <code>dataSize</code> and show it as a <strong>Pie
+Chart</strong>.</p></li>
+<li><p>The conditions look like they overlap but do not. Why does
+<code>bytes &lt; 2500</code> not also catch everything under 2000?
+______________________</p></li>
+<li><p>Save as <strong>L5S4</strong>.</p></li>
+</ol>
+<h2 id="challenge--employee-traffic-by-content-type">Challenge —
+Employee traffic by content type</h2>
+<ol start="19" type="1">
+<li><p>Over <strong>Last 7 days</strong>, count proxy events by
+<code>http_content_type</code>.</p>
+<pre><code>index=network sourcetype=web_proxy
+| stats count by http_content_type</code></pre></li>
+<li><p>Add a <code>type</code> column: anything beginning
+<code>image</code> is <code>graphic</code>, everything else is
+<code>other</code>.</p>
+<pre><code>| eval type = if(like(http_content_type, &quot;image%&quot;), &quot;graphic&quot;, &quot;other&quot;)</code></pre>
+<blockquote>
+<p><code>like()</code> is a function and works inside <code>eval</code>.
+The bare <code>LIKE</code> operator only works in a <code>where</code>
+clause — a common source of confusion.</p>
+</blockquote></li>
+<li><p>Sum the counts by <code>type</code>, renaming the result
+<code>total</code>, and show a pie chart.</p></li>
+<li><p>Save as <strong>L5C1</strong>.</p></li>
+</ol>
+<h2 id="the-saved-searches">The saved searches</h2>
+<p>Each report as it stands at the moment you save it, assembled from
+the steps that build it. Useful for checking a student's screen, or for
+picking the lab up in the middle.</p>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>L5S1</strong> — step 6, <strong>Last 7 days</strong></p>
+<pre><code>index=web sourcetype=access_combined
+| timechart span=1d sum(bytes) as bytes
+| eval MB = round(bytes/1048576, 2)
+| fields - bytes</code></pre>
+<blockquote>
+<p>Line chart, X axis labelled Day.</p>
+</blockquote>
+<p><strong>L5S2</strong> — step 10, <strong>Last 24 hours</strong></p>
+<pre><code>index=web sourcetype=access_combined
+| chart count over host by method
+| eval Ratio = round(GET/POST, 2)</code></pre>
+<p><strong>L5S3</strong> — step 14, <strong>Last 24 hours</strong></p>
+<pre><code>index=security sourcetype=linux_secure &quot;Failed password&quot;
+| stats count by user
+| search count &gt; 3
+| sort - count</code></pre>
+<blockquote>
+<p><code>where count &gt; 3</code> is equally correct here; step 13 is
+about what happens when you change the case of <code>count</code>.</p>
+</blockquote>
+<p><strong>L5S4</strong> — step 18, <strong>Last 24 hours</strong></p>
+<pre><code>index=web sourcetype=access_combined
+| eval dataSize = case(bytes &lt; 2000,  &quot;Small&quot;,
+                       bytes &lt; 2500,  &quot;Medium&quot;,
+                       bytes &lt; 3000,  &quot;Large&quot;,
+                       true(),        &quot;Extra Large&quot;)
+| stats count by dataSize</code></pre>
+<blockquote>
+<p>Pie chart.</p>
+</blockquote>
+<p><strong>L5C1</strong> — step 22, <strong>Last 7 days</strong></p>
+<pre><code>index=network sourcetype=web_proxy
+| stats count by http_content_type
+| eval type = if(like(http_content_type, &quot;image%&quot;), &quot;graphic&quot;, &quot;other&quot;)
+| stats sum(count) as total by type</code></pre>
+<blockquote>
+<p>Pie chart.</p>
+</blockquote>
+</details>
+
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 5</strong> — A megabyte here means 1024², which is what
+Splunk's own byte fields and most storage tooling mean. Dividing by a
+million gives you megabytes in the SI sense and a number about 5% too
+large.</p>
+<p><strong>Step 9</strong> — If a host served no POST requests in the
+window, <code>POST</code> is null and the division yields null. Guard
+with
+<code>| fillnull value=0 POST | eval Ratio = if(POST &gt; 0, round(GET/POST, 2), null())</code>,
+or decide that a null is the honest answer and leave it.</p>
+<p><strong>Step 13</strong> — <code>where</code> is case sensitive on
+field values but both commands are case sensitive on field
+<em>names</em>, so <code>Count</code> fails in each. The difference
+appears when you change a <em>value</em>: <code>search user=ADMIN</code>
+matches, <code>where user="ADMIN"</code> does not.</p>
+<p><strong>Step 16</strong> — Over <strong>Last 24 hours</strong>, four
+slices:</p>
+<pre><code>index=web sourcetype=access_combined
+| eval dataSize = case(bytes &lt; 2000,  &quot;Small&quot;,
+                       bytes &lt; 2500,  &quot;Medium&quot;,
+                       bytes &lt; 3000,  &quot;Large&quot;,
+                       true(),        &quot;Extra Large&quot;)
+| stats count by dataSize</code></pre>
+<p><strong>Step 17</strong> — <code>case</code> evaluates top to bottom
+and stops at the first true condition. Anything under 2000 already
+matched and left the comparison, so by the time the second condition
+runs it only sees values of 2000 and above.</p>
+<p><strong>Step 21</strong> — Over <strong>Last 7 days</strong>, the
+Challenge search in full:</p>
+<pre><code>index=network sourcetype=web_proxy
+| stats count by http_content_type
+| eval type = if(like(http_content_type, &quot;image%&quot;), &quot;graphic&quot;, &quot;other&quot;)
+| stats sum(count) as total by type</code></pre>
+<p><code>sum(count)</code>, not <code>count</code>. The first
+<code>stats</code> already counted the events; this one totals those
+counts. Write <code>| stats count as total by type</code> and you get
+the number of <em>content types</em> in each group — two small numbers
+that look plausible and mean nothing.</p>
+</details>
+
+</body>
+</html>

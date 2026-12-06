@@ -25,7 +25,8 @@ summary you wrote yourself.
    | tstats count where index=web sourcetype=access_combined by host
    ```
 
-   Inspect that job as well. What does `scanCount` show? ________
+   Inspect that job as well. Note `scanCount` and the run duration.
+   ________ / ________
 
 3. `tstats` reads the index's own lookup tables, so it can only see
    **indexed** fields: `host`, `source`, `sourcetype`, `index`, `_time`. Try a
@@ -57,7 +58,7 @@ summary you wrote yourself.
 7. Add a filter and a second split.
 
    ```
-   | tstats count from datamodel=Harborview_Web where Web.status>=500 by Web.action, Web.categoryId
+   | tstats count from datamodel=Harborview_Web where Web.status>=500 by host, Web.categoryId
    ```
 
 8. This ran against the raw data, because the model is not accelerated yet.
@@ -158,7 +159,7 @@ run reads every sales event. Compute it once and store the result.
 **L18S2** — **Last 30 days**
 
 ```
-| tstats count from datamodel=Harborview_Web where Web.status>=500 by Web.action, Web.categoryId
+| tstats count from datamodel=Harborview_Web where Web.status>=500 by host, Web.categoryId
 ```
 
 **L18S3** — **Last 7 days**
@@ -183,8 +184,8 @@ index=sales sourcetype=sales_entries
 <details>
 <summary>Expand after attempting.</summary>
 
-**Step 2** — `scanCount` is far smaller than for the ordinary search because no
-events are read; `tstats` answers from the index's tsidx files.
+**Step 2** — The duration is usually shorter. `scanCount` may look the same,
+but `tstats` reads no raw events; it answers from the index's tsidx files.
 
 **Step 3** — Nothing useful: `status` is extracted at search time, so it is not in
 the tsidx files. `tstats` cannot see it. This is the main limit of `tstats` on raw
@@ -198,7 +199,7 @@ but slower.
 
 **Step 16** — Roughly 30 days × 4 channels, so about 120 rows.
 
-**Step 19** — The summary search scans around a hundred rows, against five thousand
+**Step 19** — The summary search scans around a hundred rows, against several thousand
 sales events. On a real index that ratio is the whole point.
 
 **Step 20** — Revenue doubles. `collect` appends, it does not replace, and every

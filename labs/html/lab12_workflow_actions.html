@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 12 — Creating and Using Workflow Actions</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-12--creating-and-using-workflow-actions">Lab 12 — Creating
+and Using Workflow Actions</h1>
+<p><strong>Module 12 · Creating and Using Workflow Actions</strong></p>
+<p><strong>Scenario:</strong> analysts are tracking repeated login
+attempts from outside addresses and need to act on an address without
+leaving the event.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>Two of the three actions target a web service. So the lab works with
+no internet access, this repository ships a local one. Start it now and
+leave it running:</p>
+<pre class="bash"><code>python3 tools/ip_lookup_server.py</code></pre>
+<p>It serves on <code>http://127.0.0.1:8888</code> and needs nothing
+beyond the Python standard library.</p>
+<blockquote>
+<p>Link actions open in <em>your own browser</em>, not inside Splunk.
+<code>127.0.0.1</code> therefore means your machine, even when Splunk
+runs in a container.</p>
+</blockquote>
+<h2 id="task-1--a-get-action">Task 1 — A GET action</h2>
+<ol type="1">
+<li><p>Go to <strong>Settings → Fields → Workflow actions</strong> and
+click <strong>New Workflow Action</strong>.</p></li>
+<li><p>Configure it:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Destination app</td>
+<td><code>splunk_intadv</code></td>
+</tr>
+<tr>
+<td>Name</td>
+<td><code>lookup_src_ip</code></td>
+</tr>
+<tr>
+<td>Label</td>
+<td><code>Look up IP: $src_ip$</code></td>
+</tr>
+<tr>
+<td>Apply only to the following fields</td>
+<td><code>src_ip</code></td>
+</tr>
+<tr>
+<td>Show action in</td>
+<td>Both</td>
+</tr>
+<tr>
+<td>Action type</td>
+<td>link</td>
+</tr>
+<tr>
+<td>URI</td>
+<td><code>http://127.0.0.1:8888/whois?ip=$src_ip$</code></td>
+</tr>
+<tr>
+<td>Open link in</td>
+<td>New window</td>
+</tr>
+<tr>
+<td>Link method</td>
+<td>get</td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Save.</p></li>
+<li><p>Return to the class app and search over <strong>Last 24
+hours</strong>:</p>
+<pre><code>index=security sourcetype=linux_secure src_ip=*</code></pre>
+<p>Refresh the browser if the action does not appear.</p></li>
+<li><p>Expand an event with an <code>src_ip</code>, click <strong>Event
+Actions</strong>, and choose <strong>Look up IP: {address}</strong>. A
+window opens with a registration record.</p></li>
+<li><p>Notice the Label in the menu shows the actual address, not
+<code>$src_ip$</code>. What does that tell you about when substitution
+happens? ______________________</p></li>
+</ol>
+<h2 id="task-2--a-post-action">Task 2 — A POST action</h2>
+<p><strong>Scenario:</strong> having identified an address, analysts
+should submit it to the abuse-reporting system rather than copying it by
+hand.</p>
+<ol start="7" type="1">
+<li><p>Create another workflow action:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Destination app</td>
+<td><code>splunk_intadv</code></td>
+</tr>
+<tr>
+<td>Name</td>
+<td><code>report_abuse_ip</code></td>
+</tr>
+<tr>
+<td>Label</td>
+<td><code>Report IP: $src_ip$</code></td>
+</tr>
+<tr>
+<td>Apply only to the following fields</td>
+<td><code>src_ip</code></td>
+</tr>
+<tr>
+<td>Show action in</td>
+<td>Both</td>
+</tr>
+<tr>
+<td>Action type</td>
+<td>link</td>
+</tr>
+<tr>
+<td>URI</td>
+<td><code>http://127.0.0.1:8888/report</code></td>
+</tr>
+<tr>
+<td>Open link in</td>
+<td>New window</td>
+</tr>
+<tr>
+<td>Link method</td>
+<td><strong>post</strong></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>A <strong>Post arguments</strong> section appears as soon as you
+choose <code>post</code>. Add four:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src_ip</code></td>
+<td><code>$src_ip$</code></td>
+</tr>
+<tr>
+<td><code>user</code></td>
+<td><code>$user$</code></td>
+</tr>
+<tr>
+<td><code>sourcetype</code></td>
+<td><code>$sourcetype$</code></td>
+</tr>
+<tr>
+<td><code>reported_by</code></td>
+<td><code>splunk_class</code></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Why does the Post arguments section not appear for a GET
+action?</p>
+<hr /></li>
+<li><p>Save, return to the class app, re-run the step 4 search and fire
+the new action from an event.</p></li>
+<li><p>The page echoes what it received. Confirm the first three carry
+values from the event and <code>reported_by</code> is the literal
+string.</p></li>
+<li><p>Would any of the four come back empty on an event with no
+<code>user</code> field? Run the step 4 search with
+<code>| stats count, count(user)</code> to see whether this data has
+such events. ______________________</p></li>
+<li><p>Check the terminal running the server — each action logs a
+<code>POST /report</code> line. If nothing appears there, the action
+never fired; recheck the URI.</p></li>
+</ol>
+<h2 id="task-3--a-search-action">Task 3 — A search action</h2>
+<ol start="14" type="1">
+<li><p>Create a third workflow action:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Destination app</td>
+<td><code>splunk_intadv</code></td>
+</tr>
+<tr>
+<td>Name</td>
+<td><code>search_failures_by_ip</code></td>
+</tr>
+<tr>
+<td>Label</td>
+<td><code>Failed logins from $src_ip$</code></td>
+</tr>
+<tr>
+<td>Apply only to the following fields</td>
+<td><code>src_ip</code></td>
+</tr>
+<tr>
+<td>Action type</td>
+<td><strong>search</strong></td>
+</tr>
+<tr>
+<td>Search string</td>
+<td><code>index=security sourcetype=linux_secure "Failed password" src_ip=$src_ip$</code></td>
+</tr>
+<tr>
+<td>Run in app</td>
+<td><code>splunk_intadv</code></td>
+</tr>
+<tr>
+<td>Run search in</td>
+<td>New window</td>
+</tr>
+<tr>
+<td>Use the same time range</td>
+<td>ticked</td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Save, re-run the step 4 search, and fire it from an
+event.</p></li>
+<li><p>Stop the local server with Ctrl-C and try all three actions
+again. Which still works, and why? ______________________</p></li>
+</ol>
+<h2 id="task-4--scoping">Task 4 — Scoping</h2>
+<ol start="17" type="1">
+<li><p>Edit <code>lookup_src_ip</code> and clear <strong>Apply only to
+the following fields</strong>. Save, and run a search against the web
+index instead:</p>
+<pre><code>index=web sourcetype=access_combined</code></pre></li>
+<li><p>Open an event's Event Actions menu. What has gone wrong?</p>
+<hr /></li>
+<li><p>Put the field scope back.</p></li>
+</ol>
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 6</strong> — Substitution happens when the menu is
+built, per event, not when the action is saved. That is why the same
+object produces a different label on every event.</p>
+<p><strong>Step 9</strong> — A GET request has no body to put arguments
+in. Its parameters must be in the URL, which is why Task 1 builds
+<code>$src_ip$</code> into the URI string itself.</p>
+<p><strong>Step 12</strong> — Not here: the two counts are equal, so
+every <code>linux_secure</code> event carrying an <code>src_ip</code>
+also has a <code>user</code>. Check this before you build an action that
+depends on a sometimes-present field.</p>
+<p><strong>Step 16</strong> — Only the search action. It runs SPL in the
+same Splunk instance and never leaves the machine, so it has no external
+dependency at all.</p>
+<p><strong>Step 18</strong> — The action now appears on every event in
+every search, including events with no <code>src_ip</code> at all, where
+it produces a broken lookup. Scoping is not cosmetic — an action offered
+everywhere is one people learn to ignore.</p>
+</details>
+
+</body>
+</html>

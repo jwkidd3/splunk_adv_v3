@@ -74,8 +74,8 @@
 14. Table `clientip`, `JSESSIONID`, `product_name`, `action`, `duration` and
     `eventcount`.
 
-15. Remove `maxspan` and `maxpause` and re-run. What happens to the longest
-    `duration`, and why is that answer wrong? ______________________
+15. Remove `maxspan` and `maxpause` and re-run. Does the longest `duration`
+    change? What could go wrong without them? ______________________
 
 16. Save the constrained version as **L6S3**.
 
@@ -173,7 +173,9 @@ index=web sourcetype=access_combined action=*
 values and sorts them. If you need the order, keep `_time` and the raw events,
 or use `list()` with `stats`, which preserves input order.
 
-**Step 9** — ```
+**Step 9** —
+
+```
 index=web sourcetype=access_combined action=*
 | transaction JSESSIONID
 | table JSESSIONID, clientip, duration, eventcount, action
@@ -184,7 +186,9 @@ index=web sourcetype=access_combined action=*
 available to `table` without any `eval`. The two new columns go between
 `clientip` and `action`, which is what "after `clientip`" asks for.
 
-**Step 11** — ```
+**Step 11** —
+
+```
 index=web sourcetype=access_combined action=*
 | transaction JSESSIONID
 | search action=purchase
@@ -197,7 +201,9 @@ This `table` replaces the one from step 9 rather than adding to it: you are
 displaying `durationMinutes` now, and `duration` only has to survive as far as
 the `eval`.
 
-**Step 14** — ```
+**Step 14** —
+
+```
 index=web sourcetype=access_combined
 | transaction clientip
     startswith=(action="addtocart")
@@ -209,17 +215,20 @@ index=web sourcetype=access_combined
 `product_name` arrives from the `hv_products.csv` automatic lookup you built
 in Lab 1. If the column is empty, that lookup is the thing to go and check.
 
-**Step 15** — Duration balloons, because one address that visited on Monday
-and again on Friday becomes a single transaction lasting days. The constraints
-are what make a "session" mean anything.
+**Step 15** — Over this window it barely changes, if at all, because
+`startswith` and `endswith` already close each journey and the generated
+visits are short. In real data, an address that added to cart on Monday and
+purchased on Friday would become a single transaction lasting days. The
+constraints are what guarantee a "session" means anything.
 
-**Step 18** — Both return the same 33 sessions, and both scan the same 480 events. Measured
-runs sat within a few hundredths of a second of each other.
+**Step 18** — Both return the same sessions, and both scan the same events (a
+few hundred). Measured runs sat within a few hundredths of a second of each
+other.
 
 | Search | Elapsed | scanCount |
 | ------ | ------- | --------- |
-| L6S1 (`transaction`) | 0.104s | 480 |
-| Step 17 (`stats`) | 0.091s | 480 |
+| L6S1 (`transaction`) | under 0.2s | same |
+| Step 17 (`stats`) | under 0.2s | same |
 
 So this is not a speed argument, and you should not make one. `stats` wins
 because it *streams*: it keeps one running row per `JSESSIONID` and emits as
@@ -227,18 +236,18 @@ it goes. `transaction` holds every open session in memory at once, and when it
 runs out of room it discards the oldest ones and tells you nothing. At this
 volume both are correct. At production volume only one of them is.
 
-**Step 19** — `stats` wins, but only by about a third on this dataset —
-roughly 0.05 seconds against 0.07. Both scan the same ~4,650 events, because
-both have to read every event before they can group anything.
+**Step 19** — `stats` usually wins, but only by a few hundredths of a second on
+this dataset. Both scan the same events, because both have to read every event
+before they can group anything.
 
 That modest gap is worth dwelling on, because the usual advice is stated far
 more strongly than the measurement supports at this scale. The reason to
-prefer `stats` is not the fraction of a second it saves on 4,650 events. It is
-that `transaction` holds every open group in memory and is governed by
-configured caps on group size and count; when it hits them it drops groups
-**silently**, returning an answer that is wrong rather than an error. `stats`
-streams and has no such ceiling. So the argument is about correctness at
-volume, not speed on a training set — and a lab dataset is exactly the wrong
+prefer `stats` is not the fraction of a second it saves on a few hundred
+events. It is that `transaction` holds every open group in memory and is
+governed by configured caps on group size and count; when it hits them it drops
+groups **silently**, returning an answer that is wrong rather than an error.
+`stats` streams and has no such ceiling. So the argument is about correctness
+at volume, not speed on a training set — and a lab dataset is exactly the wrong
 place to go looking for the difference.
 
 **Step 20** — `transaction` gave you the member events themselves in order,

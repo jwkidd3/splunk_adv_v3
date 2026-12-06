@@ -93,8 +93,9 @@ abuse-reporting system rather than copying it by hand.
 11. The page echoes what it received. Confirm the first three carry values
     from the event and `reported_by` is the literal string.
 
-12. One field is likely to come back empty. Which, and why?
-    ______________________
+12. Would any of the four come back empty on an event with no `user` field?
+    Run the step 4 search with `| stats count, count(user)` to see whether
+    this data has such events. ______________________
 
 13. Check the terminal running the server — each action logs a `POST /report`
     line. If nothing appears there, the action never fired; recheck the URI.
@@ -147,9 +148,9 @@ every event.
 must be in the URL, which is why Task 1 builds `$src_ip$` into the URI string
 itself.
 
-**Step 12** — `user`. The `linux_secure` events carrying an `src_ip` do not
-all resolve a user. An unmatched `$field$` posts as empty rather than failing,
-which is worth knowing before you build an action on a sometimes-present field.
+**Step 12** — Not here: the two counts are equal, so every `linux_secure` event
+carrying an `src_ip` also has a `user`. Check this before you build an action
+that depends on a sometimes-present field.
 
 **Step 16** — Only the search action. It runs SPL in the same Splunk instance
 and never leaves the machine, so it has no external dependency at all.

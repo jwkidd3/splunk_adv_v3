@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 9 — Field Aliases and Calculated Fields</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-9--field-aliases-and-calculated-fields">Lab 9 — Field
+Aliases and Calculated Fields</h1>
+<p><strong>Module 9 · Creating Field Aliases and Calculated
+Fields</strong></p>
+<h2 id="task-1--normalize-three-username-fields">Task 1 — Normalize
+three username fields</h2>
+<p><strong>Scenario:</strong> IT Ops reports on employee access, but
+every source calls the user something different.</p>
+<ol type="1">
+<li><p>Over <strong>Last 7 days</strong>, look at proxy traffic and note
+the <code>cs_username</code> values.</p>
+<pre><code>index=network sourcetype=web_proxy</code></pre></li>
+<li><p>Look at firewall traffic and note the <code>Username</code>
+values.</p>
+<pre><code>index=network sourcetype=firewall</code></pre></li>
+<li><p>Confirm the problem — this returns nothing useful:</p>
+<pre><code>index=network user=* | stats count by sourcetype</code></pre></li>
+<li><p>Go to <strong>Settings → Fields → Field aliases</strong> and
+create:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Destination app</td>
+<td><code>splunk_intadv</code></td>
+</tr>
+<tr>
+<td>Name</td>
+<td><code>web_proxy_aliases</code></td>
+</tr>
+<tr>
+<td>Apply to</td>
+<td>sourcetype</td>
+</tr>
+<tr>
+<td>Named</td>
+<td><code>web_proxy</code></td>
+</tr>
+<tr>
+<td>Field aliases</td>
+<td><code>cs_username</code> = <code>user</code></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Create a second alias for the firewall:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>firewall_aliases</code></td>
+</tr>
+<tr>
+<td>Apply to</td>
+<td>sourcetype</td>
+</tr>
+<tr>
+<td>Named</td>
+<td><code>firewall</code></td>
+</tr>
+<tr>
+<td>Field aliases</td>
+<td><code>Username</code> = <code>user</code></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Return to the <strong>CLASS: Intermediate</strong> app, wait a
+moment, and re-run step 3.</p>
+<p>Do both sourcetypes now appear? ________</p></li>
+<li><p>Check that <code>cs_username</code> still works as well. Did the
+alias rename the field or add to it? ______________________</p></li>
+</ol>
+<h2 id="task-2--a-calculated-field">Task 2 — A calculated field</h2>
+<p><strong>Scenario:</strong> bandwidth is reported in bytes; the team
+wants megabytes.</p>
+<ol start="8" type="1">
+<li><p>Over <strong>Last 7 days</strong>, note the <code>sc_bytes</code>
+field on proxy events.</p></li>
+<li><p>Go to <strong>Settings → Fields → Calculated fields</strong> and
+create:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Destination app</td>
+<td><code>splunk_intadv</code></td>
+</tr>
+<tr>
+<td>Apply to</td>
+<td>sourcetype</td>
+</tr>
+<tr>
+<td>Named</td>
+<td><code>web_proxy</code></td>
+</tr>
+<tr>
+<td>Name</td>
+<td><code>sc_megabytes</code></td>
+</tr>
+<tr>
+<td>Eval expression</td>
+<td><code>sc_bytes/1024/1024</code></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Back in the class app, report bandwidth by user:</p>
+<pre><code>index=network sourcetype=web_proxy
+| stats sum(sc_megabytes) as MB by user
+| eval MB = round(MB, 2)
+| sort - MB</code></pre></li>
+<li><p>Note that this search uses <em>both</em> objects you just made —
+the alias for <code>user</code> and the calculated field for
+<code>sc_megabytes</code>.</p></li>
+<li><p>Why can the calculated field reference <code>user</code> but the
+alias could not have referenced <code>sc_megabytes</code>?
+______________________</p></li>
+</ol>
+<h2 id="task-3--order-of-operations">Task 3 — Order of operations</h2>
+<ol start="13" type="1">
+<li><p>Try creating an alias on <code>web_proxy</code> mapping
+<code>sc_megabytes</code> to <code>mb</code>. Run a search for
+<code>mb=*</code>.</p>
+<p>What happens, and why? ______________________</p></li>
+<li><p>Delete that alias.</p></li>
+</ol>
+<h2 id="supplemental">Supplemental</h2>
+<ol start="15" type="1">
+<li><p>Create two aliases on <code>access_combined</code>:
+<code>action</code> to <code>http_action</code> and <code>method</code>
+to <code>http_method</code>.</p></li>
+<li><p>Verify:</p>
+<pre><code>index=web sourcetype=access_combined http_method=POST http_action=purchase
+| stats count by host</code></pre></li>
+<li><p>These two names are not arbitrary. Where have you seen them
+before, and where will you see them again?
+______________________</p></li>
+</ol>
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 6</strong> — Yes. One search now spans both sourcetypes
+with no OR and no knowledge of the original field names.</p>
+<p><strong>Step 7</strong> — It adds. An alias creates a second name;
+the original keeps working, so existing searches do not break.</p>
+<p><strong>Step 12</strong> — Search-time order of operations. Aliases
+are applied at step 3, calculated fields at step 4. A calculated field
+can see an alias because the alias already ran; an alias cannot see a
+calculated field because it has not run yet.</p>
+<p><strong>Step 13</strong> — <code>mb=*</code> returns nothing. The
+alias is evaluated before the calculated field exists, so there is
+nothing to alias. This accounts for most "my alias does not work"
+reports.</p>
+<p><strong>Step 17</strong> — They follow CIM naming for the Web data
+model: <code>http_method</code> is a CIM field, also used by the
+course's <code>Harborview_Web</code> model (CIM calls the other simply
+<code>action</code>). Module 14 covers making your data CIM-compliant,
+and this is the mechanism it uses — aliases plus tags, nothing new.</p>
+</details>
+
+</body>
+</html>

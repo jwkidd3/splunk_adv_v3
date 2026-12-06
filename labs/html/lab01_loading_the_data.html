@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1 — Loading the Course Data</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-1--loading-the-course-data">Lab 1 — Loading the Course
+Data</h1>
+<p><strong>Module 1 · Course Introduction</strong></p>
+<p>Every other lab in this course searches the data you are about to
+load. Get this one right and the rest work; get an index or a sourcetype
+name wrong and you will spend Lab 2 debugging a typo.</p>
+<blockquote>
+<p>Your instructor has already installed the class app. Part of what it
+carries has to be there <strong>before</strong> a sourcetype's first
+event lands: Splunk works out the timestamp and where one event ends as
+it indexes, and writes the result into the index. Get those wrong and no
+later fix repairs them — you delete the data and load it again.</p>
+<p>The rest of the app is search-time and could have been added at any
+point: the authentication logs' field extractions, JSON field discovery,
+and the two data models.</p>
+<p>You are adding the indexes, the data and the lookups. The lookups are
+search-time too, so a mistake in Task 4 costs you a correction. A
+mistake in Task 2 or 3 costs you a reload, which is why Task 5 checks
+the timestamps and not just the counts.</p>
+</blockquote>
+<h2 id="task-1--create-the-indexes">Task 1 — Create the indexes</h2>
+<ol type="1">
+<li><p>Log in to Splunk at <a
+href="http://localhost:8000">http://localhost:8000</a> and switch to the
+<strong>CLASS: Intermediate</strong> app.</p></li>
+<li><p>Go to <strong>Settings → Indexes</strong> and click <strong>New
+Index</strong>.</p></li>
+<li><p>Create five, accepting every default except the name:</p>
+<table>
+<thead>
+<tr>
+<th>Index</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web</code></td>
+<td>Online store access logs</td>
+</tr>
+<tr>
+<td><code>security</code></td>
+<td>Authentication logs</td>
+</tr>
+<tr>
+<td><code>sales</code></td>
+<td>Retail transactions and order records</td>
+</tr>
+<tr>
+<td><code>network</code></td>
+<td>Proxy and firewall traffic</td>
+</tr>
+<tr>
+<td><code>apps</code></td>
+<td>Mobile app beta telemetry</td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Confirm all five exist:</p>
+<pre><code>| rest /services/data/indexes
+| search title IN (web, security, sales, network, apps)
+| table title, currentDBSizeMB, totalEventCount</code></pre>
+<p>Five rows, all with zero events? ________</p></li>
+</ol>
+<h2
+id="task-2--load-the-store-logs-and-pick-the-host-from-the-path">Task 2
+— Load the store logs, and pick the host from the path</h2>
+<p>The web data is an archive of three directories, one per server:</p>
+<pre><code>access/www1/access.log
+access/www2/access.log
+access/www3/access.log</code></pre>
+<p>You want each event's <code>host</code> to be the server it came
+from, not the name of the file you uploaded.</p>
+<ol start="5" type="1">
+<li><p>Go to <strong>Settings → Add Data</strong> and choose
+<strong>Upload</strong>.</p></li>
+<li><p>Click <strong>Select File</strong>, browse to
+<code>data/access.zip</code> in the course repository, and click
+<strong>Open</strong>. Splunk unpacks an archive for you. Click
+<strong>Next</strong>.</p></li>
+<li><p>On <strong>Set Source Type</strong>, choose <strong>Web &gt;
+access_combined</strong>.</p>
+<p>Check the preview. Are the timestamps being read correctly, and does
+<code>clientip</code> appear as a field? ________</p></li>
+<li><p>Click <strong>Next</strong> to reach <strong>Input
+Settings</strong>.</p></li>
+<li><p>For <strong>Host</strong>, choose <strong>Segment in
+path</strong> and enter <strong>2</strong>.</p>
+<p>The path is <code>access/www1/access.log</code>. Segment 1 is
+<code>access</code>, segment 2 is <code>www1</code>. That is the server
+name.</p></li>
+<li><p>For <strong>Index</strong>, select <code>web</code>.</p></li>
+<li><p>Click <strong>Review</strong>, check the summary, then
+<strong>Submit</strong>. You should see "File has been uploaded
+successfully".</p></li>
+<li><p>Verify the host extraction worked — this is the step that catches
+a wrong segment number:</p>
+<pre><code>index=web sourcetype=access_combined
+| stats count by host</code></pre>
+<p>Three hosts, <code>www1</code> through <code>www3</code>?
+________</p>
+<p>If you see one host called <code>access.zip</code>, the segment
+number was wrong. Delete the data and reload it: <code>| delete</code>
+is not the tool here — ask your instructor to clean the index.</p></li>
+</ol>
+<h2 id="task-3--load-the-rest">Task 3 — Load the rest</h2>
+<ol start="13" type="1">
+<li><p>Click <strong>Add More Data</strong> and repeat the upload for
+each remaining source. The host for the second archive again comes from
+<strong>Segment in path 2</strong>; for the single files, type the host
+in directly.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Sourcetype</th>
+<th>Index</th>
+<th>Host</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/secure.zip</code></td>
+<td><code>linux_secure</code></td>
+<td><code>security</code></td>
+<td>Segment in path <strong>2</strong></td>
+</tr>
+<tr>
+<td><code>data/vendor_sales.log</code></td>
+<td><code>vendor_sales</code></td>
+<td><code>sales</code></td>
+<td><code>appserver</code></td>
+</tr>
+<tr>
+<td><code>data/sales_entries.json</code></td>
+<td><code>sales_entries</code></td>
+<td><code>sales</code></td>
+<td><code>appserver</code></td>
+</tr>
+<tr>
+<td><code>data/web_proxy.json</code></td>
+<td><code>web_proxy</code></td>
+<td><code>network</code></td>
+<td><code>proxy</code></td>
+</tr>
+<tr>
+<td><code>data/firewall.json</code></td>
+<td><code>firewall</code></td>
+<td><code>network</code></td>
+<td><code>firewall</code></td>
+</tr>
+<tr>
+<td><code>data/trailmate_beta.log</code></td>
+<td><code>trailmate_beta</code></td>
+<td><code>apps</code></td>
+<td><code>appserver</code></td>
+</tr>
+</tbody>
+</table></li>
+<li><p><strong>Select</strong> each sourcetype on the <strong>Set Source
+Type</strong> screen — do not create it. All seven are already in the
+list: <code>access_combined</code> and <code>linux_secure</code> are
+Splunk's own, and the five course sourcetypes are under
+<strong>Custom</strong> because the class app defines them. Type the
+name into the dropdown's filter box to find it, check the preview
+updates, then <strong>Next</strong>.</p>
+<blockquote>
+<p><strong>Do not use Save As here</strong>, even though Fundamentals
+Lab 1 has you create a sourcetype that way. There it is the only option.
+Here the sourcetype already exists, and creating a second definition of
+the same name does real damage to the three JSON sources: the UI bases a
+new JSON sourcetype on <code>_json</code>, which carries
+<code>INDEXED_EXTRACTIONS = json</code>, and index-time extraction then
+runs alongside the <code>KV_MODE = json</code> the class app already
+sets. Every field ends up holding two identical values. Nothing errors —
+<code>sc_http_status&gt;=500</code> just matches nothing, and
+<code>sum(total)</code> returns exactly twice the revenue. Task 5 checks
+for this.</p>
+</blockquote></li>
+<li><p><code>secure.zip</code> unpacks to <strong>four</strong>
+directories, not three — there is a mail server as well as the three web
+servers. Confirm after loading:</p>
+<pre><code>index=security sourcetype=linux_secure
+| stats count by host</code></pre>
+<p>How many hosts? ________</p></li>
+<li><p>Do <strong>not</strong> set a source type for
+<code>trailmate_beta.log</code> beyond the name. It is deliberately raw
+— Lab 8 is where you extract its fields.</p></li>
+</ol>
+<h2 id="task-4--create-the-lookups">Task 4 — Create the lookups</h2>
+<p>Two CSVs turn identifiers into things a person recognises. Without
+them, half the later labs return product codes instead of product
+names.</p>
+<blockquote>
+<p><strong>Why everything here starts <code>hv_</code>.</strong> If you
+took Fundamentals on this same Splunk instance, you already have a
+<code>products.csv</code> and a <code>products_lookup</code> from its
+lookup lab — holding Buttercup Games data, not Harborview's. The two
+catalogues use the same column names and overlapping <code>Code</code>
+values, so a collision would not fail; it would quietly return
+<em>Mediocre Kingdoms</em> where you expect <em>Cirrus 2P Tent</em>.
+Prefixing this course's objects makes that impossible. It is also the
+naming convention Module 7 argues for, applied to a real problem.</p>
+</blockquote>
+<ol start="17" type="1">
+<li><p>Go to <strong>Settings → Lookups → Lookup table files</strong>
+and click <strong>New Lookup Table File</strong>.</p></li>
+<li><p>Upload <code>data/hv_products.csv</code> into the <strong>CLASS:
+Intermediate</strong> app, with destination filename
+<code>hv_products.csv</code>. Repeat for
+<code>data/hv_vendors.csv</code>.</p></li>
+<li><p>Go to <strong>Lookup definitions</strong> and click <strong>New
+Lookup Definition</strong>. Create two, both
+<strong>File-based</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hv_products_lookup</code></td>
+<td><code>hv_products.csv</code></td>
+</tr>
+<tr>
+<td><code>hv_vendors_lookup</code></td>
+<td><code>hv_vendors.csv</code></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Go to <strong>Automatic lookups</strong> and click <strong>New
+Automatic Lookup</strong>. Create three:</p>
+<table>
+<thead>
+<tr>
+<th>Lookup table</th>
+<th>Apply to sourcetype</th>
+<th>Input</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hv_products_lookup</code></td>
+<td><code>access_combined</code></td>
+<td><code>productId</code></td>
+<td><code>product_name</code>, <code>categoryId</code>,
+<code>price</code></td>
+</tr>
+<tr>
+<td><code>hv_products_lookup</code></td>
+<td><code>vendor_sales</code></td>
+<td><code>Code</code></td>
+<td><code>product_name</code>, <code>categoryId</code>,
+<code>price</code></td>
+</tr>
+<tr>
+<td><code>hv_vendors_lookup</code></td>
+<td><code>vendor_sales</code></td>
+<td><code>VendorID</code></td>
+<td><code>Vendor</code>, <code>VendorCity</code>,
+<code>VendorStateProvince</code>, <code>VendorCountry</code>,
+<code>Weight</code></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Set the permissions on each to <strong>This app only</strong>,
+readable by everyone.</p>
+<p>Leave one of them Private and you will not notice for three labs. Lab
+7 comes back to why.</p></li>
+<li><p>Verify the enrichment:</p>
+<pre><code>index=web sourcetype=access_combined action=purchase
+| stats count by product_name</code></pre>
+<p>Product names rather than codes like <code>HV-TN-101</code>?
+________</p>
+<pre><code>index=sales sourcetype=vendor_sales
+| stats count by VendorCountry</code></pre>
+<p>Country names? ________</p></li>
+</ol>
+<h2 id="task-5--check-the-whole-thing">Task 5 — Check the whole
+thing</h2>
+<ol start="23" type="1">
+<li><p>Count everything you loaded:</p>
+<pre><code>| metadata type=sourcetypes index=web index=security index=sales
+                            index=network index=apps
+| table sourcetype, totalCount
+| sort sourcetype</code></pre></li>
+<li><p>Compare against what should be there:</p>
+<table>
+<thead>
+<tr>
+<th>Sourcetype</th>
+<th>Events</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>access_combined</code></td>
+<td>28,582</td>
+</tr>
+<tr>
+<td><code>firewall</code></td>
+<td>7,200</td>
+</tr>
+<tr>
+<td><code>linux_secure</code></td>
+<td>10,800</td>
+</tr>
+<tr>
+<td><code>sales_entries</code></td>
+<td>6,571</td>
+</tr>
+<tr>
+<td><code>trailmate_beta</code></td>
+<td>4,800</td>
+</tr>
+<tr>
+<td><code>vendor_sales</code></td>
+<td>9,600</td>
+</tr>
+<tr>
+<td><code>web_proxy</code></td>
+<td>7,200</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Your numbers will match these exactly if your instructor generated
+the data with the default seed. If they differ, that is fine — what
+matters is that all seven sourcetypes are present and none is zero.</p>
+</blockquote></li>
+<li><p>Check the timestamps landed in the right place. Every source
+should have events across more than a month, not all bunched at the
+moment you uploaded them. The newest date can be up to a week ahead of
+today: the sample data is written in advance so that recent time ranges
+stay filled:</p>
+<pre><code>| metadata type=sourcetypes index=web index=security index=sales
+                            index=network index=apps
+| eval oldest = strftime(firstTime, &quot;%F&quot;), newest = strftime(lastTime, &quot;%F&quot;)
+| table sourcetype, oldest, newest</code></pre></li>
+<li><p>If one sourcetype shows today's date for both, its timestamp was
+not parsed and Splunk fell back to upload time. What would that
+break?</p>
+<hr /></li>
+<li><p>Confirm the three JSON sources extracted their fields once rather
+than twice:</p>
+<pre><code>index=network sourcetype=web_proxy
+| head 1
+| eval copies = mvcount(sc_http_status)
+| table sc_http_status, copies</code></pre>
+<p><code>copies</code> has to be <strong>1</strong>. Repeat it for
+<code>sales_entries</code> with <code>total</code>, and for
+<code>firewall</code> with <code>bytes_out</code>.</p></li>
+</ol>
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 4</strong> — Yes — five rows, every
+<code>totalEventCount</code> zero.</p>
+<p>A missing row means a mistyped name. A row that already has events
+means you are on an instance someone has loaded before; say so before
+you load this course's data on top of it.</p>
+<p><strong>Step 7</strong> — Yes to both. <code>access_combined</code>
+is a built-in sourcetype, so Splunk already knows the combined log
+format and extracts <code>clientip</code>, <code>status</code>,
+<code>bytes</code> and the rest without being told.</p>
+<p><strong>Step 12</strong> — Three: <code>www1</code>,
+<code>www2</code> and <code>www3</code>. If the host shows as
+<code>access.zip</code> or <code>access</code>, the segment number was 0
+or 1. Segment counting starts at 1 on the first directory in the
+path.</p>
+<p><strong>Step 15</strong> — Four: <code>www1</code>,
+<code>www2</code>, <code>www3</code> and <code>mailsv</code>. People
+running <code>index=security</code> later and expecting three hosts have
+usually mis-set the segment on this upload.</p>
+<p><strong>Step 22</strong> — Yes to both, and these are the two checks
+worth doing properly. A missing automatic lookup does not error;
+<code>stats count by</code> a field that does not exist returns no rows,
+which reads as "no purchases" rather than "the lookup is not
+applied".</p>
+<p><strong>Step 26</strong> — Everything time-based, which is most of
+the course. Every lab specifies a time range, so a source stamped at
+upload time appears for a few minutes and then falls outside every
+window. It is also nearly invisible: the data is there, the searches are
+right, and the results are empty.</p>
+<p><strong>Step 27</strong> — 1 for all three.</p>
+<p>A 2 means the sourcetype has a second definition performing
+index-time extraction on top of the class app's search-time
+<code>KV_MODE = json</code>, which is what <strong>Save As</strong>
+produces for a JSON source — see step 14. Every field then holds two
+identical values, and nothing reports an error.
+<code>sc_http_status&gt;=500</code> matches nothing at all, and
+<code>sum(total)</code> returns exactly twice the revenue, so Labs 9 and
+15 would give confident wrong answers.</p>
+<p>Fix it rather than working around it. Find the extra definition under
+<strong>Settings → Source types</strong>, or in
+<code>etc/system/local/props.conf</code> and the class app's
+<code>local/props.conf</code>. Delete it, then delete and reload that
+file's events — index-time extraction cannot be undone by a search.</p>
+</details>
+
+</body>
+</html>

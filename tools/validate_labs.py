@@ -71,10 +71,6 @@ GENERATING = re.compile(
 DEFERRED = {
     "lab16": [("| head 1 | table _raw",
                "returns exactly one event, which the row counter treats as empty")],
-    "lab17": [("streamstats window=7 avg(revenue) as avg_7d stdev",
-               "zero outlier days is a legitimate answer"),
-              ('where scope="external"',
-               "may legitimately be empty - firewall src_ip values are internal")],
     "lab18": [("by status",
                "intentionally empty - status is not an indexed field"),
               ("index=summary source=hv_daily_revenue",
@@ -158,6 +154,8 @@ def runnable(body):
         return None, "needs a macro"
     if re.search(r"\$\w+\$", body):
         return None, "needs a token"
+    if re.search(r"\|\s*(collect|delete)\b", body):
+        return None, "writes or deletes events"
     return " ".join(body.split()), None
 
 

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2 — Search Performance and the Job Inspector</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-2--search-performance-and-the-job-inspector">Lab 2 — Search
+Performance and the Job Inspector</h1>
+<p><strong>Module 2 · Beyond Search Fundamentals</strong></p>
+<p>By the end you can explain why one search is slower than another,
+using evidence from the Job Inspector rather than intuition.</p>
+<blockquote>
+<p>If a search returns nothing, widen the time range before you debug
+the SPL. The data is generated relative to the day you ran
+<code>tools/generate_data.py</code>.</p>
+</blockquote>
+<h2 id="task-1--field-names-are-case-sensitive-values-are-not">Task 1 —
+Field names are case sensitive, values are not</h2>
+<ol type="1">
+<li><p>Over <strong>Last 24 hours</strong>, run each of these and record
+the event count.</p>
+<pre><code>index=web sourcetype=access_combined productId=HV-TN-101
+index=web sourcetype=access_combined productid=HV-TN-101
+index=web sourcetype=access_combined productId=hv-tn-101</code></pre>
+<table>
+<thead>
+<tr>
+<th>Search</th>
+<th>Events</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>productId=HV-TN-101</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>productid=HV-TN-101</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>productId=hv-tn-101</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Which two agree, and what does that tell you about how Splunk
+treats field names versus field values? ______________________</p></li>
+</ol>
+<h2 id="task-2--which-of-these-return-nothing-and-why">Task 2 — Which of
+these return nothing, and why?</h2>
+<ol start="3" type="1">
+<li><p>Predict before running. Then run each over <strong>Last 7
+days</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Search</th>
+<th>Returns data?</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td><code>index=security sourcetype=linux_secure</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>b</td>
+<td><code>index=web Sourcetype=access_combined</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>c</td>
+<td><code>index=web sourcetype=ACCESS_COMBINED</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>d</td>
+<td><code>index=security sourcetype=linux_se%</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></li>
+</ol>
+<h2 id="task-3--scancount-resultcount-and-the-search-optimizer">Task 3 —
+scanCount, resultCount, and the search optimizer</h2>
+<ol start="4" type="1">
+<li><p>Run this over <strong>Last 7 days</strong>, then open <strong>Job
+→ Inspect Job</strong>.</p>
+<pre><code>index=web sourcetype=access_combined</code></pre>
+<p><code>scanCount</code> ________ <code>resultCount</code>
+________</p></li>
+<li><p>Put the filter in the base search and inspect again.</p>
+<pre><code>index=web sourcetype=access_combined action=purchase status=200</code></pre>
+<p><code>scanCount</code> ________ <code>resultCount</code> ________</p>
+<p>Both numbers drop, and by a lot. Splunk narrowed at the index instead
+of reading everything and discarding most of it.</p></li>
+<li><p>Now move the filter after the pipe. Predict the
+<code>scanCount</code> before you run it — most people expect this to be
+worse.</p>
+<pre><code>index=web sourcetype=access_combined
+| search action=purchase status=200</code></pre>
+<p><code>scanCount</code> ________ Same as step 5? ________</p></li>
+<li><p>Run it again with Splunk's search optimizer turned off.</p>
+<pre><code>index=web sourcetype=access_combined
+| noop search_optimization=false
+| search action=purchase status=200</code></pre>
+<p><code>scanCount</code> ________</p>
+<p>What did the optimizer do for you in step 6?
+______________________</p></li>
+<li><p>Finally, put something between the base search and the filter
+that the optimizer cannot see through.</p>
+<pre><code>index=web sourcetype=access_combined
+| eval a = lower(action)
+| where a = &quot;purchase&quot; AND status = 200</code></pre>
+<p><code>scanCount</code> ________ <code>resultCount</code> ________</p>
+<p>Why can Splunk no longer push the filter down, and what does that
+cost?</p>
+<hr /></li>
+</ol>
+<h2 id="task-4--search-modes">Task 4 — Search modes</h2>
+<ol start="9" type="1">
+<li><p>Run the following in <strong>Verbose</strong>, then
+<strong>Fast</strong>, then <strong>Smart</strong>, noting the time from
+the Job Inspector each time.</p>
+<pre><code>index=web sourcetype=access_combined</code></pre>
+<p>Verbose ________ Fast ________ Smart ________</p></li>
+<li><p>Which phase dominates in Verbose? Look at
+<code>command.search.kv</code>.</p>
+<hr /></li>
+<li><p>Leave your search mode on <strong>Smart</strong>.</p></li>
+</ol>
+<h2 id="task-5--what-a-leading-wildcard-costs">Task 5 — What a leading
+wildcard costs</h2>
+<ol start="12" type="1">
+<li><p>Run this deliberately inefficient search over <strong>Last 7
+days</strong> and inspect it.</p>
+<pre><code>index=security sourcetype=linux_secure user=*admin</code></pre></li>
+<li><p>Then run the efficient equivalent and compare.</p>
+<pre><code>index=security sourcetype=linux_secure user=admin*</code></pre>
+<p><code>scanCount</code>, leading ________ trailing ________</p>
+<p>Compare the elapsed times too. Which of the two numbers actually
+tells you anything at this data volume? ______________________</p></li>
+<li><p>Both searches answer <em>almost</em> the same question but not
+quite. What does the second one miss? ______________________</p></li>
+</ol>
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 1</strong> — The first and third return the same count
+(a few dozen); the second returns 0. The exact count depends on when the
+data was generated.</p>
+<table>
+<thead>
+<tr>
+<th>Search</th>
+<th>Events</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>productId=HV-TN-101</code></td>
+<td>N</td>
+</tr>
+<tr>
+<td><code>productid=HV-TN-101</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>productId=hv-tn-101</code></td>
+<td>N</td>
+</tr>
+</tbody>
+</table>
+<p>Field <em>names</em> are case sensitive, so <code>productid</code> is
+a field that does not exist and nothing can match it. Field
+<em>values</em> are not, so <code>hv-tn-101</code> finds the same events
+as <code>HV-TN-101</code>.</p>
+<p>The middle search is worth inspecting: <code>resultCount</code> 0,
+but <code>scanCount</code> is the same as for the other two. All three
+read the same events, because <code>HV-TN-101</code> is an indexed term
+in the raw text. The second one then discards every one of them.</p>
+<p><strong>Step 2</strong> — The first and third agree. Field
+<em>names</em> are case sensitive, so <code>productid</code> matches
+nothing. Field <em>values</em> are not, so <code>hv-tn-101</code>
+works.</p>
+<p><strong>Step 3</strong> — (a) yes. (b) no — field names are case
+sensitive, so <code>Sourcetype</code> is a field that does not exist.
+(c) yes — values are case insensitive. (d) no — <code>%</code> is not a
+Splunk wildcard. Use <code>*</code>.</p>
+<p><strong>Steps 4 and 5</strong> — On the class dataset, roughly 4,800
+scanned and returned with no filter, against roughly 500 and 500 with
+it. Both numbers fall together, because the filter values are searchable
+terms and the index can narrow on them directly. Exact figures vary with
+the day you run this.</p>
+<p><strong>Step 4</strong> — Over <strong>Last 7 days</strong>:
+<code>scanCount</code> and <code>resultCount</code> are equal, roughly
+4,800.</p>
+<p>With no filter beyond the sourcetype, every event read is an event
+returned.</p>
+<p><strong>Step 5</strong> — <code>scanCount</code> and
+<code>resultCount</code> are equal, roughly 500 — about ten times less
+than step 4.</p>
+<p>Both numbers fall together, and that is the tell. Splunk used the
+index to find the matching events rather than reading everything and
+discarding most of it.</p>
+<p><strong>Step 6</strong> — Identical. The same few hundred either way.
+This surprises most people, and the reason is step 7.</p>
+<p><strong>Step 7</strong> — With the optimizer disabled,
+<code>scanCount</code> jumps back to about 4,800 — about ten times the
+work for the same rows. That is what the optimizer was quietly saving
+you in step 6: it recognised a plain <code>search</code> immediately
+after the base search and pushed the predicate back down into it.</p>
+<p><strong>Step 8</strong> — Around 4,800 scanned for roughly 500
+results. The <code>eval</code> creates a field that does not exist in
+the index, so the filter now depends on a value Splunk can only compute
+after reading each event. The optimizer cannot see through the
+transformation and stops trying.</p>
+<p>So the lesson is sharper than "filter early". Splunk will often fix a
+simple late filter for you, and it cannot fix anything it cannot see
+through. Write the filter into the base search and you never have to
+work out which case you are in.</p>
+<p><strong>Step 9</strong> — <code>scanCount</code> is the same in all
+three modes. The mode changes how much field extraction Splunk does per
+event, not how much data it reads, so read <code>runDuration</code> and
+ignore the scan.</p>
+<p>Fast is quickest. Smart is the one worth understanding: it has no
+fixed cost of its own, it picks a side. With no transforming command it
+discovers fields like Verbose; add a <code>| stats</code> and it behaves
+like Fast. Measured over <strong>Last 7 days</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Search</th>
+<th>Verbose</th>
+<th>Fast</th>
+<th>Smart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index=web sourcetype=access_combined</code></td>
+<td>0.335s</td>
+<td>0.064s</td>
+<td>0.134s</td>
+</tr>
+<tr>
+<td>the same, plus <code>| stats count by host</code></td>
+<td>0.155s</td>
+<td>0.088s</td>
+<td>0.060s</td>
+</tr>
+</tbody>
+</table>
+<p>Absolute timings move from run to run; the pattern does not. Smart
+tracks Verbose on the first row and Fast on the second.</p>
+<p><strong>Step 10</strong> — <code>command.search.kv</code>, field
+extraction. Verbose extracts every field it can find whether you asked
+for it or not. At this volume it is only milliseconds, so compare it
+with Fast, where it all but disappears.</p>
+<p><strong>Step 13</strong> — <code>scanCount</code> is the number that
+matters: about 1,700 for the leading wildcard against under 100 for the
+trailing one, roughly twenty times the work. The elapsed times are near
+identical and tell you nothing — at this volume both finish in well
+under a tenth of a second, and the difference is lost in noise. On
+production data that same ratio is the difference between a search that
+returns and one that does not.</p>
+<p><strong>Step 14</strong> — <code>user=admin*</code> misses
+<code>sysadmin</code>, <code>itmadmin</code> and <code>sapadmin</code>.
+This is the real tension: the efficient search is not always the correct
+one. Module 10 solves it properly with a tag.</p>
+</details>
+
+</body>
+</html>

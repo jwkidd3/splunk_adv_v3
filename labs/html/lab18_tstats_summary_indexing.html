@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 18 — tstats, Accelerated Data Models and Summary Indexing</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-18--tstats-accelerated-data-models-and-summary-indexing">Lab
+18 — tstats, Accelerated Data Models and Summary Indexing</h1>
+<p><strong>Module 19 · Accelerating Searches</strong></p>
+<p>A search that scans five thousand events does not need help. The same
+search over fifty million does. This lab makes the same question cheaper
+three ways: read only indexed fields, read a pre-built summary of a data
+model, and read a summary you wrote yourself.</p>
+<h2 id="task-1--tstats-on-indexed-fields">Task 1 — tstats on indexed
+fields</h2>
+<ol type="1">
+<li><p>Over <strong>Last 30 days</strong>, run the ordinary version and
+open <strong>Job → Inspect Job</strong>.</p>
+<pre><code>index=web sourcetype=access_combined
+| stats count by host</code></pre>
+<p>Note <code>scanCount</code> and the run duration. ________ /
+________</p></li>
+<li><p>Now the same question with <code>tstats</code>.</p>
+<pre><code>| tstats count where index=web sourcetype=access_combined by host</code></pre>
+<p>Inspect that job as well. Note <code>scanCount</code> and the run
+duration. ________ / ________</p></li>
+<li><p><code>tstats</code> reads the index's own lookup tables, so it
+can only see <strong>indexed</strong> fields: <code>host</code>,
+<code>source</code>, <code>sourcetype</code>, <code>index</code>,
+<code>_time</code>. Try a search-time field.</p>
+<pre><code>| tstats count where index=web sourcetype=access_combined by status</code></pre>
+<p>What do you get, and why? ______________________</p></li>
+<li><p>Counts per day per host work, because <code>_time</code> is
+indexed.</p>
+<pre><code>| tstats count where index=web sourcetype=access_combined by _time span=1d, host</code></pre></li>
+<li><p>Save the second search as <strong>L18S1</strong>.</p></li>
+</ol>
+<h2 id="task-2--tstats-on-a-data-model">Task 2 — tstats on a data
+model</h2>
+<ol start="6" type="1">
+<li><p>A data model brings search-time fields within reach. Over
+<strong>Last 30 days</strong>:</p>
+<pre><code>| tstats count from datamodel=Harborview_Web by Web.action</code></pre></li>
+<li><p>Add a filter and a second split.</p>
+<pre><code>| tstats count from datamodel=Harborview_Web where Web.status&gt;=500 by host, Web.categoryId</code></pre></li>
+<li><p>This ran against the raw data, because the model is not
+accelerated yet. Find out how it performed: open <strong>Job → Inspect
+Job</strong> and note the duration.</p>
+<hr /></li>
+<li><p>Save as <strong>L18S2</strong>.</p></li>
+</ol>
+<h2 id="task-3--accelerate-the-model">Task 3 — Accelerate the model</h2>
+<ol start="10" type="1">
+<li><p>Go to <strong>Settings → Data models</strong>, find
+<strong>Harborview Web</strong>, and choose <strong>Edit → Edit
+Acceleration</strong>.</p></li>
+<li><p>Tick <strong>Accelerate</strong>, set <strong>Summary
+Range</strong> to <strong>7 Days</strong>, and save.</p></li>
+<li><p>Open the model's row and watch <strong>Acceleration</strong>
+status until it reports complete. Until it does, the next search returns
+partial results.</p></li>
+<li><p>Run both forms, over <strong>Last 7 days</strong>.</p>
+<pre><code>| tstats summariesonly=true count from datamodel=Harborview_Web by Web.action</code></pre>
+<pre><code>| tstats summariesonly=false count from datamodel=Harborview_Web by Web.action</code></pre>
+<p>Do the counts match, or nearly? ________ If the first is lower,
+why?</p>
+<hr /></li>
+<li><p>Compare durations with step 8. ________</p></li>
+<li><p>Save the first search as <strong>L18S3</strong>.</p></li>
+</ol>
+<h2 id="task-4--write-your-own-summary">Task 4 — Write your own
+summary</h2>
+<p><strong>Scenario:</strong> a daily revenue-by-channel report is run
+by half the company. Each run reads every sales event. Compute it once
+and store the result.</p>
+<ol start="16" type="1">
+<li><p>Over <strong>Last 30 days</strong>, build the daily result.</p>
+<pre><code>index=sales sourcetype=sales_entries
+| bin _time span=1d
+| stats sum(total) as revenue, count as orders by _time, channel</code></pre>
+<p>How many rows? ________ (days × channels)</p></li>
+<li><p>Write it into the built-in <code>summary</code> index.</p>
+<pre><code>index=sales sourcetype=sales_entries
+| bin _time span=1d
+| stats sum(total) as revenue, count as orders by _time, channel
+| collect index=summary source=hv_daily_revenue</code></pre></li>
+<li><p>Read it back. This search touches the summary rows, not the sales
+events.</p>
+<pre><code>index=summary source=hv_daily_revenue
+| timechart span=1d sum(revenue) by channel</code></pre></li>
+<li><p>Compare <code>scanCount</code> for step 16 with step 18. ________
+/ ________</p></li>
+<li><p>Run step 17 a second time, then step 18 again. What happened to
+revenue, and why? ______________________</p></li>
+<li><p>Remove the duplicate rows.</p>
+<pre><code>index=summary source=hv_daily_revenue
+| delete</code></pre>
+<p><code>delete</code> needs the <code>can_delete</code> role. If it
+reports insufficient privileges, ask your instructor. This is also why a
+production summary search writes only the <strong>previous</strong>
+period, on a schedule, once.</p></li>
+<li><p>Save step 17 as a report named <strong>L18S4</strong>, and from
+<strong>Edit → Edit Schedule</strong> schedule it daily. Change its time
+range to <strong>Yesterday</strong> first, so each run adds one
+day.</p></li>
+</ol>
+<h2 id="the-saved-searches">The saved searches</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>L18S1</strong> — <strong>Last 30 days</strong></p>
+<pre><code>| tstats count where index=web sourcetype=access_combined by _time span=1d, host</code></pre>
+<p><strong>L18S2</strong> — <strong>Last 30 days</strong></p>
+<pre><code>| tstats count from datamodel=Harborview_Web where Web.status&gt;=500 by host, Web.categoryId</code></pre>
+<p><strong>L18S3</strong> — <strong>Last 7 days</strong></p>
+<pre><code>| tstats summariesonly=true count from datamodel=Harborview_Web by Web.action</code></pre>
+<p><strong>L18S4</strong> — <strong>Last 30 days</strong> for the first
+run, <strong>Yesterday</strong> once scheduled</p>
+<pre><code>index=sales sourcetype=sales_entries
+| bin _time span=1d
+| stats sum(total) as revenue, count as orders by _time, channel
+| collect index=summary source=hv_daily_revenue</code></pre>
+</details>
+
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 2</strong> — The duration is usually shorter.
+<code>scanCount</code> may look the same, but <code>tstats</code> reads
+no raw events; it answers from the index's tsidx files.</p>
+<p><strong>Step 3</strong> — Nothing useful: <code>status</code> is
+extracted at search time, so it is not in the tsidx files.
+<code>tstats</code> cannot see it. This is the main limit of
+<code>tstats</code> on raw indexes, and the reason data models can be
+accelerated.</p>
+<p><strong>Step 13</strong> — They should match, or differ by a handful
+of events at the edge of the summary range, once the build is complete.
+With <code>summariesonly=true</code> Splunk reads only what has been
+summarised, so a model still building, or a time range wider than the
+summary range, returns fewer events. <code>summariesonly=false</code>
+falls back to the raw data for the rest, which is complete but
+slower.</p>
+<p><strong>Step 16</strong> — Roughly 30 days × 4 channels, so about 120
+rows.</p>
+<p><strong>Step 19</strong> — The summary search scans around a hundred
+rows, against several thousand sales events. On a real index that ratio
+is the whole point.</p>
+<p><strong>Step 20</strong> — Revenue doubles. <code>collect</code>
+appends, it does not replace, and every run writes the whole result
+again. A summary search must write each period exactly once.</p>
+</details>
+
+</body>
+</html>

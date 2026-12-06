@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 8 — Creating and Managing Fields</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-8--creating-and-managing-fields">Lab 8 — Creating and
+Managing Fields</h1>
+<p><strong>Module 8 · Creating and Managing Fields</strong></p>
+<p>Two extraction methods against two different log shapes.</p>
+<h2 id="task-1--regular-expression-extraction">Task 1 — Regular
+expression extraction</h2>
+<p><strong>Scenario:</strong> access to the Linux hosts needs
+monitoring, and the source address and port are buried in the message
+text.</p>
+<ol type="1">
+<li><p>Over <strong>Last 24 hours</strong>, find authentication events
+mentioning a port.</p>
+<pre><code>index=security sourcetype=linux_secure port</code></pre></li>
+<li><p>Expand an event that contains an IP address. Click <strong>Event
+Actions &gt; Extract Fields</strong>.</p></li>
+<li><p>Choose <strong>Regular Expression</strong> and click
+<strong>Next</strong>.</p></li>
+<li><p>Highlight the IP address in the sample. Name the field
+<code>src</code> and click <strong>Add Extraction</strong>.</p></li>
+<li><p>Scroll to the Preview and check the values. Then highlight the
+port number, name it <code>port</code>, add that extraction too, and
+click <strong>Next</strong>.</p>
+<blockquote>
+<p>If Splunk cannot generate one regex covering both fields, build them
+as two separate extractions. This is common and not a failure on your
+part.</p>
+</blockquote></li>
+<li><p>In <strong>Validate</strong>, review the <code>src</code> values.
+Filter out anything that is not an address by clicking the
+<strong>x</strong> beside a bad sample value.</p></li>
+<li><p>Click <strong>Next</strong>, review the extraction name, and
+<strong>Finish</strong>.</p></li>
+<li><p>Wait about a minute, then run:</p>
+<pre><code>index=security sourcetype=linux_secure
+| top limit=10 port by src</code></pre>
+<blockquote>
+<p>Knowledge objects take a moment to become available. A brand-new
+field returning nothing usually means you were too quick, not that you
+were wrong.</p>
+</blockquote></li>
+<li><p>Compare your <code>src</code> against the <code>src_ip</code> the
+sourcetype already provides. Did you need to extract it at all?
+______________________</p></li>
+</ol>
+<h2 id="task-2--delimiter-extraction">Task 2 — Delimiter extraction</h2>
+<p><strong>Scenario:</strong> the TrailMate mobile app is in beta. Its
+telemetry has no headers and nothing is extracted automatically.</p>
+<ol start="10" type="1">
+<li><p>Over <strong>Last 30 days</strong>, look at the beta data.</p>
+<pre><code>index=apps sourcetype=trailmate_beta</code></pre>
+<p>A record looks like this:</p>
+<pre><code>2026-09-29T13:15:37+0000,201.79.135.199,2.0.0-beta2,route_saved,user:nils.yilmaz@example.test DeviceName:Pathfinder-55 action:completed role:Trial</code></pre></li>
+<li><p>In the Fields sidebar, under Interesting Fields, click <strong>+
+Extract New Fields</strong>.</p></li>
+<li><p>Click the first event to select it as the sample, then
+<strong>Next</strong>.</p></li>
+<li><p>Choose <strong>Delimiters</strong>, then <strong>Next</strong>,
+then <strong>Comma</strong>.</p></li>
+<li><p>Rename the fields in order:</p>
+<table>
+<thead>
+<tr>
+<th>Default</th>
+<th>Rename to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>field1</td>
+<td><code>event_time</code></td>
+</tr>
+<tr>
+<td>field2</td>
+<td><code>src</code></td>
+</tr>
+<tr>
+<td>field3</td>
+<td><code>version</code></td>
+</tr>
+<tr>
+<td>field4</td>
+<td><code>event_kind</code></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Leave <code>field5</code> alone — you will handle it with a
+regex. Click <strong>Next</strong>, name the extraction
+<code>trailmate_columns</code>, and <strong>Finish</strong>.</p></li>
+<li><p>Why can the delimiter method not finish the job on this
+record?</p>
+<hr /></li>
+</ol>
+<h2 id="task-3--regex-over-the-remainder">Task 3 — Regex over the
+remainder</h2>
+<ol start="17" type="1">
+<li><p>Run the same search again and start a new <strong>Regular
+Expression</strong> extraction on the trailing segment, pulling out:</p>
+<ul>
+<li><code>user</code></li>
+<li><code>DeviceName</code></li>
+<li><code>action</code></li>
+<li><code>role</code></li>
+</ul></li>
+<li><p>Before validating, click <strong>Non-Matches</strong>. Any events
+shown here are excluded by your regex.</p></li>
+<li><p>Hover an excluded event and click <strong>+ Add sample
+event</strong>. Highlight the values, assign them to the existing field
+names, and add the extractions.</p></li>
+<li><p>Repeat until Non-Matches is empty or the remainder is genuinely
+irrelevant.</p></li>
+<li><p>Click <strong>Next</strong>, validate, <strong>Next</strong>,
+accept the name and <strong>Finish</strong>.</p></li>
+<li><p>Wait a minute, then confirm all four fields appear:</p>
+<pre><code>index=apps sourcetype=trailmate_beta
+| stats count by role, action</code></pre></li>
+<li><p>Which step would you have skipped if you were in a hurry, and
+what would it have cost you? ______________________</p></li>
+</ol>
+<h2 id="task-4--manage-what-you-built">Task 4 — Manage what you
+built</h2>
+<ol start="24" type="1">
+<li><p>Go to <strong>Settings → Fields → Field extractions</strong> and
+find your three extractions.</p></li>
+<li><p>Open <strong>Settings → Fields → Field transformations</strong>.
+What is stored here that is not in the extraction itself?
+______________________</p></li>
+<li><p>Set permissions on the beta extractions so the whole app can use
+them.</p></li>
+</ol>
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 9</strong> — No. <code>linux_secure</code> is a
+pretrained sourcetype and already supplies <code>src_ip</code> and
+<code>src_port</code>. The exercise is worth doing to learn the tool,
+but in production you would check the Fields sidebar first and save
+yourself a knowledge object that duplicates a built-in one — and that
+someone will later have to maintain.</p>
+<p><strong>Step 16</strong> — The fifth comma-separated value is itself
+a set of <code>key:value</code> pairs. Delimiters can split the record
+into five columns, but cannot reach inside one of them. Real log formats
+mix structures like this constantly.</p>
+<p><strong>Step 23</strong> — Non-Matches. Skipping it gives you an
+extraction built from one event that silently covers a fraction of the
+data. The search returns results, so nothing looks broken — the numbers
+are just quietly incomplete.</p>
+<p><strong>Step 25</strong> — The regular expression itself, as a
+reusable transform. The extraction binds a transform to a sourcetype;
+the transform holds the pattern. That separation lets one pattern serve
+several sourcetypes.</p>
+</details>
+
+</body>
+</html>

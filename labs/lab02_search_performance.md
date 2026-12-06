@@ -138,54 +138,55 @@ evidence from the Job Inspector rather than intuition.
 <details>
 <summary>Expand after attempting.</summary>
 
-**Step 1** — 28, 0, 28. Figures below are from the reference dataset. Yours will match closely if the data was generated the morning of class.
+**Step 1** — The first and third return the same count (a few dozen); the
+second returns 0. The exact count depends on when the data was generated.
 
 | Search | Events |
 | ------ | ------ |
-| `productId=HV-TN-101` | 28 |
+| `productId=HV-TN-101` | N |
 | `productid=HV-TN-101` | 0 |
-| `productId=hv-tn-101` | 28 |
+| `productId=hv-tn-101` | N |
 
 Field *names* are case sensitive, so `productid` is a field that does not
 exist and nothing can match it. Field *values* are not, so `hv-tn-101` finds
-the same 28 events as `HV-TN-101`.
+the same events as `HV-TN-101`.
 
-The middle search is worth inspecting: `scanCount` 28, `resultCount` 0. All
-three read the same 28 events, because `HV-TN-101` is an indexed term in the
-raw text. The second one then discards every one of them.
+The middle search is worth inspecting: `resultCount` 0, but `scanCount` is the
+same as for the other two. All three read the same events, because `HV-TN-101`
+is an indexed term in the raw text. The second one then discards every one of
+them.
 
 **Step 2** — The first and third agree. Field *names* are case sensitive, so
 `productid` matches nothing. Field *values* are not, so `hv-tn-101` works.
 
-**Step 3** — (a) yes. (b) yes — `Sourcetype` is not a field name here, it is
-treated as a bare search term, and Splunk finds the string anyway; check the
-event count differs from (a). (c) yes — values are case insensitive.
+**Step 3** — (a) yes. (b) no — field names are
+case sensitive, so `Sourcetype` is a field that does not exist. (c) yes — values are case insensitive.
 (d) no — `%` is not a Splunk wildcard. Use `*`.
 
-**Steps 4 and 5** — On the class dataset, roughly 4,650 scanned and returned
-with no filter, against 413 and 413 with it. Both numbers fall together,
+**Steps 4 and 5** — On the class dataset, roughly 4,800 scanned and returned
+with no filter, against roughly 500 and 500 with it. Both numbers fall together,
 because the filter values are searchable terms and the index can narrow on
-them directly.
+them directly. Exact figures vary with the day you run this.
 
-**Step 4** — Over **Last 7 days**: `scanCount` 4,709 and `resultCount` 4,709.
+**Step 4** — Over **Last 7 days**: `scanCount` and `resultCount` are equal, roughly 4,800.
 
 With no filter beyond the sourcetype, every event read is an event returned.
 
-**Step 5** — `scanCount` 416 and `resultCount` 416 — about eleven times less than step 4.
+**Step 5** — `scanCount` and `resultCount` are equal, roughly 500 — about ten times less than step 4.
 
 Both numbers fall together, and that is the tell. Splunk used the index to
-find the 416 matching events rather than reading 4,709 and discarding most of
-them.
+find the matching events rather than reading everything and discarding most of
+it.
 
-**Step 6** — Identical. Around 413 either way. This surprises most people, and
+**Step 6** — Identical. The same few hundred either way. This surprises most people, and
 the reason is step 7.
 
 **Step 7** — With the optimizer disabled, `scanCount` jumps back to about
-4,650 — eleven times the work for the same 413 rows. That is what the
+4,800 — about ten times the work for the same rows. That is what the
 optimizer was quietly saving you in step 6: it recognised a plain `search`
 immediately after the base search and pushed the predicate back down into it.
 
-**Step 8** — Around 4,650 scanned for 413 results. The `eval` creates a field
+**Step 8** — Around 4,800 scanned for roughly 500 results. The `eval` creates a field
 that does not exist in the index, so the filter now depends on a value Splunk
 can only compute after reading each event. The optimizer cannot see through
 the transformation and stops trying.
@@ -195,7 +196,7 @@ late filter for you, and it cannot fix anything it cannot see through. Write
 the filter into the base search and you never have to work out which case you
 are in.
 
-**Step 9** — `scanCount` is 4,709 in all three modes. The mode changes how much field
+**Step 9** — `scanCount` is the same in all three modes. The mode changes how much field
 extraction Splunk does per event, not how much data it reads, so read
 `runDuration` and ignore the scan.
 
@@ -213,10 +214,11 @@ Absolute timings move from run to run; the pattern does not. Smart tracks
 Verbose on the first row and Fast on the second.
 
 **Step 10** — `command.search.kv`, field extraction. Verbose extracts every
-field it can find whether you asked for it or not.
+field it can find whether you asked for it or not. At this volume it is only
+milliseconds, so compare it with Fast, where it all but disappears.
 
-**Step 13** — `scanCount` is the number that matters: about 1,740 for the
-leading wildcard against 97 for the trailing one, roughly eighteen times the
+**Step 13** — `scanCount` is the number that matters: about 1,700 for the
+leading wildcard against under 100 for the trailing one, roughly twenty times the
 work. The elapsed times are near identical and tell you nothing — at this
 volume both finish in well under a tenth of a second, and the difference is
 lost in noise. On production data that same ratio is the difference between a

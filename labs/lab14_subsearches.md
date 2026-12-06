@@ -93,11 +93,12 @@ no successes at all. That is not a filter you can express directly.
     ```
 
 13. Replace `return 5 productId` with `fields productId` and compare the
-    result. Does anything change? ______________________
+    result. Does the number of rows change, and why?
+    ______________________
 
 14. Now inspect the job for each version and compare the rewritten `search`
-    property. `return` emits bare terms; `fields` emits `field=value` pairs.
-    When would that difference matter? ______________________
+    property. Both emit `field=value` pairs here; `return` can also emit bare
+    values. When would that matter? ______________________
 
 15. Save as **L14S3**.
 
@@ -186,7 +187,7 @@ index=web sourcetype=access_combined
 ```
 
 > The `return` version from step 12. Step 13's `fields productId` variant
-> gives the same rows and a different rewritten search.
+> is not capped at five values, so it returns more rows.
 
 **L14S4** — step 19, **Last 30 days**
 
@@ -208,7 +209,7 @@ index=web sourcetype=access_combined
 <details>
 <summary>Expand after attempting.</summary>
 
-**Step 1** — 60 addresses, over **Last 30 days** on the reference dataset.
+**Step 1** — Several dozen addresses (around 70), over **Last 30 days** on the reference dataset.
 
 Comfortably under the 10,000-row subsearch ceiling, which is why Task 1 works
 and Task 4 does not.
@@ -241,12 +242,13 @@ run, and silently truncates at 10,000. A tag resolves to a fixed list the
 index can look up directly. Discover with a subsearch, then encode what you
 found.
 
-**Step 13** — The results are the same here. The difference is in how the
-terms are generated, which step 14 asks you to look at.
+**Step 13** — Yes. `return 5` passes at most five products to the outer search,
+so you get five rows. `fields` passes every product that had a 503, so you get
+more (up to all fourteen).
 
 **Step 14** — `fields productId` produces `productId="HV-..." OR ...`, scoped
-to that field. `return 5 productId` produces the same thing, but `return`
-also offers `$field` syntax to emit bare values with no field name, which
+to that field. `return 5 productId` produces the same form for five values, but
+`return` also offers `$field` syntax to emit bare values with no field name, which
 matters when the outer search needs a raw term rather than a field match.
 
 **Step 17** — Only if you go looking. The job log carries

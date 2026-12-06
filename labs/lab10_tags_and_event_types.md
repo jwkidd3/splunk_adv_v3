@@ -102,11 +102,12 @@ Last 7 days, and comparing across two windows tells you nothing. Over
 
 | Search | scanCount | resultCount |
 | ------ | --------- | ----------- |
-| `user=*admin*` | 525 | 250 |
-| `tag=privileged` | 250 | 250 |
+| `user=*admin*` | about 500 | about 220 |
+| `tag=privileged` | about 220 | about 220 |
 
-Same five accounts, same 250 events. The wildcard makes Splunk read 525 events
-and throw half of them away. The tag resolves to five exact `user` values it
+Exact figures vary with when the data was generated. Same five accounts, same
+events. The wildcard makes Splunk read about twice as many events as it keeps
+and throw the rest away. The tag resolves to five exact `user` values it
 can look up in the index, so every event it reads is one it keeps — which is
 what `scanCount` equalling `resultCount` means.
 

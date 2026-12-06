@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 14 — Subsearches</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-14--subsearches">Lab 14 — Subsearches</h1>
+<p><strong>Module 15 · Subsearches</strong></p>
+<p>A subsearch runs first and hands its results to the search around it.
+That one sentence explains both what makes them useful and every way
+they go wrong.</p>
+<h2 id="task-1--filtering-by-a-list-you-do-not-know-in-advance">Task 1 —
+Filtering by a list you do not know in advance</h2>
+<p><strong>Scenario:</strong> support wants the successful purchases
+made by customers who <em>also</em> hit a server error somewhere in the
+same period. You cannot write that client list by hand — it changes
+every day.</p>
+<ol type="1">
+<li><p>First find the clients who saw a server error, over <strong>Last
+30 days</strong>.</p>
+<pre><code>index=web sourcetype=access_combined status&gt;=500
+| fields clientip
+| dedup clientip</code></pre>
+<p>How many addresses? ________</p></li>
+<li><p>Now use that as a subsearch. Note the square brackets, and that
+the inner search carries its own <code>search</code> keyword.</p>
+<pre><code>index=web sourcetype=access_combined action=purchase status=200
+    [search index=web sourcetype=access_combined status&gt;=500
+     | fields clientip
+     | dedup clientip]
+| stats count by clientip</code></pre></li>
+<li><p>Open <strong>Job → Inspect Job</strong> and read the
+<code>search</code> property near the top. Splunk shows you the search
+it actually ran.</p>
+<p>What has the subsearch been replaced by?
+______________________</p></li>
+<li><p>That is the whole mechanism: the subsearch runs, its results are
+turned into <code>field=value</code> terms joined by <code>OR</code>,
+and those are spliced into the outer search. Everything that follows is
+a consequence of it.</p></li>
+<li><p>Why are <code>fields</code> and <code>dedup</code> in the
+subsearch rather than left out?</p>
+<hr /></li>
+<li><p>Save as <strong>L14S1</strong>.</p></li>
+</ol>
+<h2 id="task-2--exclusion-with-not">Task 2 — Exclusion with NOT</h2>
+<p><strong>Scenario:</strong> security wants accounts that have <em>only
+ever</em> failed to log in — no successes at all. That is not a filter
+you can express directly.</p>
+<ol start="7" type="1">
+<li><p>Over <strong>Last 30 days</strong>, find the failures.</p>
+<pre><code>index=security sourcetype=linux_secure vendor_action=Failed
+| stats count by user</code></pre>
+<p>Roughly how many accounts? ________</p></li>
+<li><p>Now subtract every account that has ever succeeded.</p>
+<pre><code>index=security sourcetype=linux_secure vendor_action=Failed
+    NOT [search index=security sourcetype=linux_secure vendor_action=Accepted
+         | fields user
+         | dedup user]
+| stats count by user
+| sort - count</code></pre></li>
+<li><p>Look at what comes back. Do you recognise the accounts?</p>
+<hr /></li>
+<li><p>This is the same population you tagged in Lab 10, found a
+completely different way. Which method would you put in a scheduled
+alert, and why?</p>
+<hr /></li>
+<li><p>Save as <strong>L14S2</strong>.</p></li>
+</ol>
+<h2 id="task-3--return-and-format">Task 3 — return and format</h2>
+<ol start="12" type="1">
+<li><p><code>return</code> gives you explicit control over what the
+subsearch emits.</p>
+<pre><code>index=web sourcetype=access_combined
+    [search index=web sourcetype=access_combined status=503
+     | dedup productId
+     | return 5 productId]
+| stats count by productId</code></pre></li>
+<li><p>Replace <code>return 5 productId</code> with
+<code>fields productId</code> and compare the result. Does the number of
+rows change, and why?</p>
+<hr /></li>
+<li><p>Now inspect the job for each version and compare the rewritten
+<code>search</code> property. Both emit <code>field=value</code> pairs
+here; <code>return</code> can also emit bare values. When would that
+matter? ______________________</p></li>
+<li><p>Save as <strong>L14S3</strong>.</p></li>
+</ol>
+<h2 id="task-4--the-limits-and-why-they-bite-quietly">Task 4 — The
+limits, and why they bite quietly</h2>
+<p>A subsearch stops at <strong>10,000 results</strong> and <strong>60
+seconds</strong> by default. When it hits either, it does not fail. It
+returns what it has, and the outer search runs against a truncated
+list.</p>
+<ol start="16" type="1">
+<li><p>Run a deliberately broad subsearch.</p>
+<pre><code>index=web sourcetype=access_combined
+    [search index=web sourcetype=access_combined
+     | fields clientip]
+| stats count</code></pre></li>
+<li><p>Check the Job Inspector for a message about the subsearch being
+finalised. Did Splunk warn you anywhere you would have noticed?</p>
+<hr /></li>
+<li><p>Fix it properly — narrow the subsearch and cap it.</p>
+<pre><code>index=web sourcetype=access_combined
+    [search index=web sourcetype=access_combined status&gt;=500
+     | fields clientip
+     | dedup clientip
+     | head 100]
+| stats count</code></pre></li>
+<li><p>Save as <strong>L14S4</strong>.</p></li>
+</ol>
+<h2 id="task-5--when-not-to-reach-for-one">Task 5 — When not to reach
+for one</h2>
+<ol start="20" type="1">
+<li><p>For each of these, decide whether a subsearch is the right tool,
+and if not, what is:</p>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Subsearch?</th>
+<th>If not, what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Filter by a small, changing list of IDs</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Enrich every event with a product name</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Correlate two sources field by field</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Filter by a list of 50,000 accounts</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></li>
+</ol>
+<h2 id="the-saved-searches">The saved searches</h2>
+<p>Each report as it stands at the moment you save it, assembled from
+the steps that build it. Useful for checking a student's screen, or for
+picking the lab up in the middle.</p>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>L14S1</strong> — step 6, <strong>Last 30 days</strong></p>
+<pre><code>index=web sourcetype=access_combined action=purchase status=200
+    [search index=web sourcetype=access_combined status&gt;=500
+     | fields clientip
+     | dedup clientip]
+| stats count by clientip</code></pre>
+<p><strong>L14S2</strong> — step 11, <strong>Last 30 days</strong></p>
+<pre><code>index=security sourcetype=linux_secure vendor_action=Failed
+    NOT [search index=security sourcetype=linux_secure vendor_action=Accepted
+         | fields user
+         | dedup user]
+| stats count by user
+| sort - count</code></pre>
+<p><strong>L14S3</strong> — step 15, <strong>Last 30 days</strong></p>
+<pre><code>index=web sourcetype=access_combined
+    [search index=web sourcetype=access_combined status=503
+     | dedup productId
+     | return 5 productId]
+| stats count by productId</code></pre>
+<blockquote>
+<p>The <code>return</code> version from step 12. Step 13's
+<code>fields productId</code> variant is not capped at five values, so
+it returns more rows.</p>
+</blockquote>
+<p><strong>L14S4</strong> — step 19, <strong>Last 30 days</strong></p>
+<pre><code>index=web sourcetype=access_combined
+    [search index=web sourcetype=access_combined status&gt;=500
+     | fields clientip
+     | dedup clientip
+     | head 100]
+| stats count</code></pre>
+<blockquote>
+<p>The fixed version, not the broad one from step 16.</p>
+</blockquote>
+</details>
+
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 1</strong> — Several dozen addresses (around 70), over
+<strong>Last 30 days</strong> on the reference dataset.</p>
+<p>Comfortably under the 10,000-row subsearch ceiling, which is why Task
+1 works and Task 4 does not.</p>
+<p><strong>Step 3</strong> — The bracketed subsearch is gone, replaced
+by a long <code>( clientip="x" OR clientip="y" OR ... )</code>
+expression. Splunk runs the inner search, converts the results to search
+terms, and rewrites the outer search around them.</p>
+<p><strong>Step 5</strong> — Without <code>fields</code>, every field
+the inner events carry becomes part of the generated expression, which
+is both enormous and wrong — you would be matching on
+<code>status</code>, <code>bytes</code> and everything else as well.
+Without <code>dedup</code>, the same address is repeated for every error
+it had. Both are about keeping the generated expression small and
+correct, not about tidiness.</p>
+<p><strong>Step 7</strong> — 125 — every account in the data, over
+<strong>Last 30 days</strong>.</p>
+<p>That is the point of the scenario: <em>failed at least once</em>
+excludes nobody. The list only becomes useful once step 8 narrows it to
+accounts that failed and never succeeded.</p>
+<p><strong>Step 9</strong> — The five privileged accounts:
+<code>administrator</code>, <code>sapadmin</code>,
+<code>sysadmin</code>, <code>admin</code>, <code>itmadmin</code>. No
+real person's account appears, because real accounts eventually succeed.
+An account with failures and no successes is either an attack or a
+broken service, and both are worth knowing about.</p>
+<p><strong>Step 10</strong> — The tag, every time. The subsearch is the
+right tool for <em>discovering</em> the pattern once; it re-derives the
+whole account list on every run, and silently truncates at 10,000. A tag
+resolves to a fixed list the index can look up directly. Discover with a
+subsearch, then encode what you found.</p>
+<p><strong>Step 13</strong> — Yes. <code>return 5</code> passes at most
+five products to the outer search, so you get five rows.
+<code>fields</code> passes every product that had a 503, so you get more
+(up to all fourteen).</p>
+<p><strong>Step 14</strong> — <code>fields productId</code> produces
+<code>productId="HV-..." OR ...</code>, scoped to that field.
+<code>return 5 productId</code> produces the same form for five values,
+but <code>return</code> also offers <code>$field</code> syntax to emit
+bare values with no field name, which matters when the outer search
+needs a raw term rather than a field match.</p>
+<p><strong>Step 17</strong> — Only if you go looking. The job log
+carries
+<code>Subsearch produced 10000 results, truncating to maxout</code>, and
+the Job Inspector shows it, but the search returns successfully and the
+results look entirely plausible. This is the single most dangerous thing
+about subsearches: the failure mode is a quietly incomplete answer, not
+an error.</p>
+<p><strong>Step 20</strong> —</p>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Subsearch?</th>
+<th>If not, what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Filter by a small, changing list of IDs</td>
+<td>Yes</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Enrich every event with a product name</td>
+<td>No</td>
+<td>A lookup</td>
+</tr>
+<tr>
+<td>Correlate two sources field by field</td>
+<td>No</td>
+<td><code>stats</code> by the shared field, or <code>join</code></td>
+</tr>
+<tr>
+<td>Filter by a list of 50,000 accounts</td>
+<td>No</td>
+<td>A lookup, or <code>inputlookup</code> in the subsearch</td>
+</tr>
+</tbody>
+</table>
+</details>
+
+</body>
+</html>

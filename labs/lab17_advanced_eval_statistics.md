@@ -66,7 +66,7 @@ detection.
    | where revenue>upper
    ```
 
-   How many days? ________ (zero is a legitimate answer for this data)
+   Which day stands out, and by roughly how much? ______________________
 
 9. Save as **L17S2**.
 
@@ -103,7 +103,7 @@ login to follow their first.
     | stats count, sum(sc_bytes) as bytes by size_class
     ```
 
-14. Classify firewall traffic as internal or external with `cidrmatch`.
+14. Classify firewall sources as internal or external with `cidrmatch`.
 
     ```
     index=network sourcetype=firewall
@@ -136,14 +136,17 @@ login to follow their first.
     | sort - count
     ```
 
+    Which channel sells the fewest products, and which products are sold by
+    only two channels? ______________________
+
 19. When would you prefer `values()` over `list()`? ______________________
 
 20. Save as **L17S5**.
 
 ## Task 6 — Locating addresses
 
-**Scenario:** where in the world are the people buying from the store, and which
-of our own firewall traffic is not internal at all?
+**Scenario:** where in the world are the people buying from the store, and where
+is the blocked inbound firewall traffic coming from?
 
 21. Over **Last 7 days**, resolve the purchasing addresses.
 
@@ -165,7 +168,7 @@ of our own firewall traffic is not internal at all?
     | geostats count by Country
     ```
 
-23. Some events get no location. Count them.
+23. Some addresses get no location. Check how many here.
 
     ```
     index=web sourcetype=access_combined action=purchase status=200
@@ -177,7 +180,7 @@ of our own firewall traffic is not internal at all?
     what would you do about it before mapping? ______________________
 
 24. Combine it with Task 4. Locate only the **external** firewall sources and see
-    which countries they come from.
+    which countries blocked traffic came from.
 
     ```
     index=network sourcetype=firewall action=blocked
@@ -188,7 +191,7 @@ of our own firewall traffic is not internal at all?
     | sort - count
     ```
 
-    Is the result empty? ________ Why might it be? ______________________
+    Why filter before `iplocation` rather than after? ______________________
 
 25. Save step 22 as **L17S6**.
 
@@ -267,6 +270,10 @@ onto every one, which is what the division needs.
 **Step 7** — It smooths the day-to-day variation and shows direction. The moving
 average lags the data by about half its window.
 
+**Step 8** — One day is far above the rest, at about three times its 7-day average:
+a promotion a few days before the data was generated. Natural variation may flag a
+smaller day as well.
+
 **Step 11** — `streamstats` works through events in the order it receives them.
 Search results arrive newest-first, so without the sort the "second" failure
 would really be the second most recent, and `first_failure` would hold the wrong
@@ -276,18 +283,23 @@ timestamp.
 matching no branch gets a null value, which then disappears from `stats ... by`
 unless you handle it.
 
+**Step 18** — `phone` sells the fewest: it has no footwear or apparel. `online`
+sells all 14, `retail` has no navigation and `partner` no tents or navigation. The
+two navigation products, the Meridian GPS and the Lodestone Compass, are sold by
+only two channels (`online` and `phone`).
+
 **Step 19** — `values()` returns each distinct value once, sorted. `list()` keeps
 duplicates and original order, and is capped at 100 values. Use `values()` for
 "which" and `list()` for "in what order".
 
-**Step 23** — Private and reserved addresses (such as 10.x.x.x) have no location,
+**Step 23** — Expect none or very few: the purchasing addresses are public.
+Private and reserved addresses (such as 10.x.x.x) have no location,
 and so do public addresses missing from the bundled database. Filter them out, or
 `fillnull value="Unknown" Country`, before mapping so they do not form an
 unlabelled bucket.
 
-**Step 24** — Probably empty or very small. The firewall's `src_ip` values in this
-dataset are internal 10.x.x.x addresses, so the `where scope="external"` filter
-removes nearly everything. The exercise is the pipeline: filter first, locate
-second, so `iplocation` never sees addresses it cannot resolve.
+**Step 24** — Internal 10.x.x.x addresses have no location. Filtering first means
+`iplocation` only works on events it can resolve, and no unlabelled bucket reaches
+the chart.
 
 </details>

@@ -190,15 +190,19 @@ index=sales sourcetype=vendor_sales VendorID<4000
 | chart count over VendorCountry
 ```
 
-**Step 12** — ```
+**Step 12** —
+
+```
 index=sales sourcetype=vendor_sales VendorID<4000
 | chart count over VendorCountry by product_name
 ```
 
-Two rows — the United States and Canada — and fourteen product columns, plus
-an OTHER column.
+Two rows — the United States and Canada — and ten product columns (`chart`'s
+default limit), plus an OTHER column holding the other four products.
 
-**Step 13** — ```
+**Step 13** —
+
+```
 index=sales sourcetype=vendor_sales VendorID<4000
 | chart count over VendorCountry by product_name limit=5 useother=f
 ```
@@ -209,9 +213,9 @@ the OTHER column that would otherwise collect the other nine.
 Both options act on the **`by`** field. That is why they work here and did
 nothing in Task 1, where the `by` field had only two values.
 
-**Step 15** — The best seller outsells the fifth by a wide margin, so on a
-linear axis the smaller series are flattened to near-zero. A log scale makes
-their shape visible while keeping the ordering honest.
+**Step 15** — The United States sells several times as much as Canada, so on a
+linear axis Canada's columns are squashed. A log scale makes their shape
+visible while keeping the ordering honest.
 
 **Step 23** — Low-volume categories have their own shape and their own peaks.
 On a shared axis they are a flat line along the bottom. The trade-off is that

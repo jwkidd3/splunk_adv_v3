@@ -127,7 +127,9 @@ run yet.
 calculated field exists, so there is nothing to alias. This accounts for most
 "my alias does not work" reports.
 
-**Step 17** — They are CIM field names, from the Web data model. Module 14
+**Step 17** — They follow CIM naming for the Web data model: `http_method` is
+a CIM field, also used by the course's `Harborview_Web` model (CIM calls the
+other simply `action`). Module 14
 covers making your data CIM-compliant, and this is the mechanism it uses —
 aliases plus tags, nothing new.
 

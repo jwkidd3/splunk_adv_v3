@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 4 — Trendlines, Maps and Single Values</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-4--trendlines-maps-and-single-values">Lab 4 — Trendlines,
+Maps and Single Values</h1>
+<p><strong>Module 4 · Advanced Visualizations</strong></p>
+<p>Five visualizations, five saved reports: L4S1 through L4S5.</p>
+<h2 id="task-1--failed-logins-with-a-trendline">Task 1 — Failed logins
+with a trendline</h2>
+<ol type="1">
+<li><p>Over <strong>Last 7 days</strong>, find failed authentication
+attempts.</p>
+<pre><code>index=security sourcetype=linux_secure &quot;Failed password&quot;</code></pre></li>
+<li><p>Count them per day and name the column <code>failures</code>.</p>
+<pre><code>| timechart span=1d count as failures</code></pre></li>
+<li><p>Change the visualization to <strong>Line Chart</strong>.</p></li>
+<li><p>Add a five-day simple moving average named
+<code>trend</code>.</p>
+<pre><code>| trendline sma5(failures) as trend</code></pre></li>
+<li><p>The trend line does not start at the same point as the failures
+line. Why?</p>
+<hr /></li>
+<li><p>Save as <strong>L4S1</strong>.</p></li>
+</ol>
+<h2 id="task-2--single-value-with-a-trend-indicator">Task 2 — Single
+value with a trend indicator</h2>
+<ol start="7" type="1">
+<li><p>Over <strong>Last 7 days</strong>, count daily tent sales through
+the retail channel.</p>
+<pre><code>index=sales sourcetype=vendor_sales categoryId=&quot;TENTS&quot;
+| timechart span=1d count</code></pre>
+<blockquote>
+<p><code>categoryId</code> arrives from the <code>hv_products.csv</code>
+lookup, so the value is case sensitive. Type <code>TENTS</code> in
+uppercase.</p>
+</blockquote></li>
+<li><p>Change the visualization to <strong>Single Value</strong> and
+set:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Caption</td>
+<td><code>Tent Sales – Previous Day</code></td>
+</tr>
+<tr>
+<td>Show trend indicator</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Show sparkline</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Use colours</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Colour by</td>
+<td>Trend</td>
+</tr>
+<tr>
+<td>Colour mode</td>
+<td>Background</td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Save as <strong>L4S2</strong>.</p></li>
+<li><p>Suppose this panel tracked failed logins instead of sales. What
+would you have to change about the colour settings, and why?
+______________________</p></li>
+</ol>
+<h2 id="task-3--choropleth-map-of-us-retail-sales">Task 3 — Choropleth
+map of US retail sales</h2>
+<ol start="11" type="1">
+<li><p>Over <strong>Last 7 days</strong>, find United States retail
+sales. US vendors have a <code>VendorID</code> below 3000.</p></li>
+<li><p>Count the events over <code>VendorStateProvince</code>.</p></li>
+<li><p>Map the results onto the bundled US states geometry.</p>
+<pre><code>| geom geo_us_states featureIdField=VendorStateProvince</code></pre></li>
+<li><p>On the <strong>Visualization</strong> tab choose
+<strong>Choropleth Map</strong> and zoom to the United States.</p></li>
+<li><p>Under <strong>Format → Tiles</strong>, click <strong>Populate
+from preset configuration</strong> and choose <strong>Open Street
+Map</strong>.</p></li>
+<li><p>Save as <strong>L4S3</strong>.</p></li>
+</ol>
+<h2 id="task-4--cluster-map-of-online-purchases">Task 4 — Cluster map of
+online purchases</h2>
+<ol start="17" type="1">
+<li><p>Over <strong>Last 7 days</strong>, find successful online
+purchases.</p>
+<pre><code>index=web sourcetype=access_combined action=purchase status=200</code></pre>
+<blockquote>
+<p>Hint: you can narrow this from the Fields sidebar — pick
+<code>purchase</code> from <code>action</code> and <code>200</code> from
+<code>status</code>.</p>
+</blockquote></li>
+<li><p>Resolve the client addresses to coordinates.</p>
+<pre><code>| iplocation clientip</code></pre>
+<p>Check the Fields sidebar for <code>lat</code> and
+<code>lon</code>.</p></li>
+<li><p>Plot them.</p>
+<pre><code>| geostats count by Country</code></pre>
+<p>Change the visualization to <strong>Cluster Map</strong> if it does
+not appear automatically.</p></li>
+<li><p>In real data some events produce no location at all. What kind of
+address does <code>iplocation</code> fail on, and what would you do
+about it in a real dashboard?</p>
+<hr /></li>
+<li><p>Save as <strong>L4S4</strong>.</p></li>
+</ol>
+<h2 id="task-5--units-sold-by-country-with-a-grand-total">Task 5 — Units
+sold by country with a grand total</h2>
+<ol start="22" type="1">
+<li><p>Over <strong>Last 24 hours</strong>, count retail purchases by
+country and rename the column <code>Units Sold</code>.</p></li>
+<li><p>Add a labelled totals row, suppressing the per-row total.</p>
+<pre><code>| addtotals col=t row=f labelfield=VendorCountry label=&quot;Total&quot;</code></pre></li>
+<li><p>Scroll to the bottom of the last page of results to see
+it.</p></li>
+<li><p>Save as <strong>L4S5</strong>.</p></li>
+</ol>
+<h2 id="the-saved-searches">The saved searches</h2>
+<p>Each report as it stands at the moment you save it, assembled from
+the steps that build it. Useful for checking a student's screen, or for
+picking the lab up in the middle.</p>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>L4S1</strong> — step 6, <strong>Last 7 days</strong></p>
+<pre><code>index=security sourcetype=linux_secure &quot;Failed password&quot;
+| timechart span=1d count as failures
+| trendline sma5(failures) as trend</code></pre>
+<blockquote>
+<p>Line chart.</p>
+</blockquote>
+<p><strong>L4S2</strong> — step 9, <strong>Last 7 days</strong></p>
+<pre><code>index=sales sourcetype=vendor_sales categoryId=&quot;TENTS&quot;
+| timechart span=1d count</code></pre>
+<blockquote>
+<p>Single value, with trend indicator, sparkline, and background colour
+by trend.</p>
+</blockquote>
+<p><strong>L4S3</strong> — step 16, <strong>Last 7 days</strong></p>
+<pre><code>index=sales sourcetype=vendor_sales VendorID&lt;3000
+| chart count over VendorStateProvince
+| geom geo_us_states featureIdField=VendorStateProvince</code></pre>
+<blockquote>
+<p>Choropleth map.</p>
+</blockquote>
+<p><strong>L4S4</strong> — step 21, <strong>Last 7 days</strong></p>
+<pre><code>index=web sourcetype=access_combined action=purchase status=200
+| iplocation clientip
+| geostats count by Country</code></pre>
+<blockquote>
+<p>Cluster map.</p>
+</blockquote>
+<p><strong>L4S5</strong> — step 25, <strong>Last 24 hours</strong></p>
+<pre><code>index=sales sourcetype=vendor_sales
+| stats count as &quot;Units Sold&quot; by VendorCountry
+| addtotals col=t row=f labelfield=VendorCountry label=&quot;Total&quot;</code></pre>
+<blockquote>
+<p>Statistics table. The total is the last row of the last page.</p>
+</blockquote>
+</details>
+
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 5</strong> — A five-period moving average has nothing to
+average until the fifth point, so the first four are null. The gap is
+correct.</p>
+<p><strong>Step 10</strong> — Colour by trend assumes an increase is
+good. For failures you would invert the colours, or the panel will turn
+green exactly when things are getting worse.</p>
+<p><strong>Step 12</strong> — Over <strong>Last 7 days</strong>:</p>
+<pre><code>index=sales sourcetype=vendor_sales VendorID&lt;3000
+| chart count over VendorStateProvince</code></pre>
+<p>Twelve states. <code>geom</code> in step 13 then matches those names
+against the bundled US states geometry, so the spelling has to be the
+full state name.</p>
+<p><strong>Step 20</strong> — Private, reserved and loopback addresses
+have no public geolocation. (The course data uses only public addresses,
+so every purchase here resolves.) In a real dashboard, either filter
+them out before mapping or <code>fillnull</code> them into an explicit
+"Internal" bucket, so they are visibly excluded rather than silently
+missing.</p>
+<p><strong>Step 22</strong> — Over <strong>Last 24 hours</strong>:</p>
+<pre><code>index=sales sourcetype=vendor_sales
+| stats count as &quot;Units Sold&quot; by VendorCountry</code></pre>
+<p>Eleven countries. Step 23 adds a twelfth row, and
+<code>labelfield=VendorCountry</code> is what puts the word
+<em>Total</em> in the country column instead of leaving it blank.</p>
+</details>
+
+</body>
+</html>

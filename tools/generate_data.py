@@ -4,15 +4,11 @@
 All course data is synthesised here. Nothing is downloaded and nothing is
 derived from a vendor's sample data, so the output is original to this course.
 
-Timestamps are relative to the moment you run it, which is the point: the labs
-ask for "Last 24 hours" and "Last 7 days", so regenerate before class rather
-than widening every time range.
-
-The default window is 35 days against a longest lab preset of "Last 30 days".
-That five-day margin is deliberate: a window equal to the preset starts
-clipping its oldest events the moment the clock moves past generation time,
-so a dataset built on Wednesday morning is already losing events by the
-Thursday session.
+Timestamps are relative to the moment you run it, and reach both ways: 35 days
+back and 7 days ahead. Events dated in the future stay invisible to
+"latest=now" searches until their time arrives, so the data can be generated
+and loaded several days before class and "Last 24 hours" still has events on
+both class days. conf/props.conf sets MAX_DAYS_HENCE so Splunk accepts them.
 
     python3 tools/generate_data.py                 # writes into data/
     python3 tools/generate_data.py --days 45 --seed 7
@@ -181,6 +177,9 @@ def write_ndjson(path, records):
     with open(path, "w") as fh:
         for rec in records:
             fh.write(json.dumps(rec, separators=(",", ":")) + "\n")
+
+
+AHEAD = 7  # days of events written past the moment of generation
 
 
 def ts(d):
@@ -390,12 +389,25 @@ def write_vendor_sales(out, rng, now, days, vendors, count):
     return path, len(rows)
 
 
+# Product groups (the middle of the productId) each channel does not carry.
+NOT_SOLD = {"online": (), "retail": ("NV",), "phone": ("FW", "AP"),
+            "partner": ("TN", "NV")}
+
+
 def write_sales_entries(out, rng, now, days, count):
     path = os.path.join(out, "sales_entries.json")
     recs = []
-    for _ in range(count):
-        when = now - dt.timedelta(seconds=rng.randrange(days * 86400))
-        prod = rng.choice(PRODUCTS)
+    # One promotion day, three days before generation, so the lab that hunts
+    # for days far above trend has one to find.
+    promo = (now - dt.timedelta(days=AHEAD + 3)).replace(hour=0, minute=0, second=0)
+    whens = [now - dt.timedelta(seconds=rng.randrange(days * 86400))
+             for _ in range(count)]
+    whens += [promo + dt.timedelta(seconds=rng.randrange(86400))
+              for _ in range(count * 4 // days)]
+    for when in whens:
+        channel = rng.choice(["online", "retail", "phone", "partner"])
+        prod = rng.choice([p for p in PRODUCTS
+                           if p[0].split("-")[1] not in NOT_SOLD[channel]])
         qty = rng.randrange(1, 5)
         recs.append({
             "timestamp": iso(when),
@@ -406,7 +418,7 @@ def write_sales_entries(out, rng, now, days, count):
             "quantity": qty,
             "unit_price": prod[3],
             "total": round(prod[3] * qty, 2),
-            "channel": rng.choice(["online", "retail", "phone", "partner"]),
+            "channel": channel,
         })
     recs.sort(key=lambda r: r["timestamp"])
     write_ndjson(path, recs)
@@ -449,6 +461,7 @@ def write_web_proxy(out, rng, now, days, count):
 def write_firewall(out, rng, now, days, count):
     path = os.path.join(out, "firewall.json")
     people = accounts(150)
+    outside = client_ips(rng, 40)
     recs = []
     for _ in range(count):
         when = now - dt.timedelta(seconds=rng.randrange(days * 86400))
@@ -456,7 +469,9 @@ def write_firewall(out, rng, now, days, count):
             "timestamp": iso(when),
             "Username": rng.choice(people),
             "Department": rng.choice(DEPARTMENTS),
-            "src_ip": str(ipaddress.IPv4Address(rng.randrange(1 << 24) + (10 << 24))),
+            # Mostly internal; some inbound connections from public addresses.
+            "src_ip": rng.choice(outside) if rng.random() < 0.15 else
+                      str(ipaddress.IPv4Address(rng.randrange(1 << 24) + (10 << 24))),
             "dest_ip": str(ipaddress.IPv4Address(rng.randrange(1 << 24) + (172 << 24))),
             "dest_port": rng.choice([22, 80, 443, 445, 3389, 8080, 8443]),
             "action": rng.choice(FIREWALL_ACTIONS),
@@ -511,9 +526,15 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     rng = random.Random(args.seed)
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    # Writers count back from `end`; scale volumes to keep the daily density.
+    end = now + dt.timedelta(days=AHEAD)
+    span = args.days + AHEAD
+
+    def vol(n):
+        return n * span // args.days
 
     print(f"{COMPANY} dataset -> {args.out}")
-    print(f"  seed {args.seed}, {args.days} days back from {now:%Y-%m-%d %H:%M}\n")
+    print(f"  seed {args.seed}, {args.days} days back and {AHEAD} ahead of {now:%Y-%m-%d %H:%M}\n")
 
     vendors = build_vendors(rng)
     results = [
@@ -521,13 +542,13 @@ def main():
         ("hv_vendors.csv", write_vendors(args.out, vendors), len(vendors)),
     ]
     for label, (path, n) in [
-        ("access.zip", write_access(args.out, rng, now, args.days, 4200)),
-        ("secure.zip", write_secure(args.out, rng, now, args.days, 9000)),
-        ("vendor_sales.log", write_vendor_sales(args.out, rng, now, args.days, vendors, 8000)),
-        ("sales_entries.json", write_sales_entries(args.out, rng, now, args.days, 5000)),
-        ("web_proxy.json", write_web_proxy(args.out, rng, now, args.days, 6000)),
-        ("firewall.json", write_firewall(args.out, rng, now, args.days, 6000)),
-        ("trailmate_beta.log", write_beta(args.out, rng, now, args.days, 4000)),
+        ("access.zip", write_access(args.out, rng, end, span, vol(4200))),
+        ("secure.zip", write_secure(args.out, rng, end, span, vol(9000))),
+        ("vendor_sales.log", write_vendor_sales(args.out, rng, end, span, vendors, vol(8000))),
+        ("sales_entries.json", write_sales_entries(args.out, rng, end, span, vol(5000))),
+        ("web_proxy.json", write_web_proxy(args.out, rng, end, span, vol(6000))),
+        ("firewall.json", write_firewall(args.out, rng, end, span, vol(6000))),
+        ("trailmate_beta.log", write_beta(args.out, rng, end, span, vol(4000))),
     ]:
         results.append((label, path, n))
 

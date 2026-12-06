@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 16 — Regular Expressions with rex</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-16--regular-expressions-with-rex">Lab 16 — Regular
+Expressions with rex</h1>
+<p><strong>Module 17 · Regular Expressions and Field Extraction in
+SPL</strong></p>
+<p>Some data never gets a field extraction: the raw text carries the
+answer and nobody has written the pattern. <code>rex</code> lets you
+write it inline, test it immediately, and decide afterwards whether it
+deserves to become a knowledge object.</p>
+<h2 id="task-1--extract-a-field-from-the-raw-event">Task 1 — Extract a
+field from the raw event</h2>
+<p><strong>Scenario:</strong> the product team wants to know which
+devices browse the store. The device is buried in the user-agent
+string.</p>
+<ol type="1">
+<li><p>Over <strong>Last 7 days</strong>, look at one raw event.</p>
+<pre><code>index=web sourcetype=access_combined
+| head 1
+| table _raw</code></pre>
+<p>Find the part of the line inside the first pair of
+parentheses.</p></li>
+<li><p>Capture it with a named group.</p>
+<pre><code>index=web sourcetype=access_combined
+| rex &quot;\((?&lt;device&gt;[^;)]+)[;)]&quot;
+| stats count by device
+| sort - count</code></pre>
+<p>How many distinct devices? ________</p></li>
+<li><p>Read the regex aloud: a literal <code>(</code>, then one or more
+characters that are not <code>;</code> or <code>)</code>, captured as
+<code>device</code>, then a <code>;</code> or <code>)</code>. Why is the
+literal parenthesis escaped? ______________________</p></li>
+<li><p>Save as <strong>L16S1</strong>.</p></li>
+</ol>
+<h2 id="task-2--extract-a-number-and-use-it">Task 2 — Extract a number
+and use it</h2>
+<ol start="5" type="1">
+<li><p>The last value on each store line is a response time in
+milliseconds. Extract it.</p>
+<pre><code>index=web sourcetype=access_combined
+| rex &quot;\((?&lt;device&gt;[^;)]+)[;)]&quot;
+| rex &quot;\&quot;\s(?&lt;resp_ms&gt;\d+)\s*$&quot;
+| stats count, avg(resp_ms) as avg_ms, perc95(resp_ms) as p95_ms by device
+| eval avg_ms=round(avg_ms,0)
+| sort - p95_ms</code></pre></li>
+<li><p>Which device has the slowest 95th percentile?
+______________________</p></li>
+<li><p>Remove <code>\s*$</code> from the regex and run it again. What
+changes, and why does anchoring to the end of the line matter here?
+______________________</p></li>
+<li><p>Save as <strong>L16S2</strong>.</p></li>
+</ol>
+<h2 id="task-3--parse-a-format-splunk-does-not-understand">Task 3 —
+Parse a format Splunk does not understand</h2>
+<p><strong>Scenario:</strong> the mobile beta writes comma-separated
+lines with a <code>key:value</code> tail. Splunk extracts nothing useful
+from it.</p>
+<ol start="9" type="1">
+<li><p>Over <strong>Last 30 days</strong>, look at the raw data.</p>
+<pre><code>index=apps sourcetype=trailmate_beta
+| head 3
+| table _raw</code></pre></li>
+<li><p>Pull out all six pieces in one <code>rex</code>.</p>
+<pre><code>index=apps sourcetype=trailmate_beta
+| rex &quot;^[^,]+,(?&lt;client_ip&gt;[^,]+),(?&lt;app_version&gt;[^,]+),(?&lt;app_event&gt;[^,]+),user:(?&lt;email&gt;\S+)\s+DeviceName:(?&lt;device_name&gt;\S+)\s+action:(?&lt;result&gt;\S+)\s+role:(?&lt;role&gt;\w+)&quot;
+| stats count by app_version, result</code></pre></li>
+<li><p>Which app version has the highest proportion of
+<code>failed</code>?</p>
+<pre><code>index=apps sourcetype=trailmate_beta
+| rex &quot;^[^,]+,[^,]+,(?&lt;app_version&gt;[^,]+),[^,]+,user:\S+\s+DeviceName:\S+\s+action:(?&lt;result&gt;\S+)&quot;
+| stats count as total, count(eval(result=&quot;failed&quot;)) as failed by app_version
+| eval failed_pct=round(failed/total*100,1)
+| sort - failed_pct</code></pre>
+<p>Version: ________</p></li>
+<li><p>Save as <strong>L16S3</strong>.</p></li>
+</ol>
+<h2
+id="task-4--several-matches-in-one-event-and-two-step-extraction">Task 4
+— Several matches in one event, and two-step extraction</h2>
+<ol start="13" type="1">
+<li><p><code>max_match=0</code> returns every match instead of the
+first.</p>
+<pre><code>index=apps sourcetype=trailmate_beta
+| head 5
+| rex max_match=0 &quot;(?&lt;keys&gt;[A-Za-z]+):\S+&quot;
+| eval key_count=mvcount(keys)
+| table keys, key_count</code></pre>
+<p>How many keys per event? ________</p></li>
+<li><p>Extracting in two steps is often clearer than one hard pattern.
+Split the proxy URL into host parts.</p>
+<pre><code>index=network sourcetype=web_proxy
+| rex field=cs_url &quot;https?://(?&lt;domain&gt;[^/]+)/&quot;
+| rex field=domain &quot;^(?&lt;subdomain&gt;[^.]+)\.(?&lt;base_domain&gt;.+)$&quot;
+| stats count by subdomain
+| sort - count
+| head 10</code></pre></li>
+<li><p>Save as <strong>L16S4</strong>.</p></li>
+</ol>
+<h2 id="task-5--masking-data-with-sed-mode-and-regex-as-a-filter">Task 5
+— Masking data with sed mode, and regex as a filter</h2>
+<p><strong>Scenario:</strong> you need to paste authentication events
+into a ticket without exposing usernames or full source addresses.</p>
+<ol start="16" type="1">
+<li><p>Over <strong>Last 7 days</strong>:</p>
+<pre><code>index=security sourcetype=linux_secure &quot;Failed password&quot;
+| rex mode=sed field=_raw &quot;s/for (invalid user )?[A-Za-z0-9._-]+ from/for USER from/&quot;
+| rex mode=sed field=_raw &quot;s/from (\d+\.\d+)\.\d+\.\d+/from \1.x.x/&quot;
+| head 5
+| table _raw</code></pre></li>
+<li><p><code>regex</code> keeps or drops events by pattern, with no
+extraction. Count the server errors both ways.</p>
+<pre><code>index=web sourcetype=access_combined
+| regex _raw=&quot;\&quot;\s5\d\d\s&quot;
+| stats count</code></pre>
+<pre><code>index=web sourcetype=access_combined status&gt;=500
+| stats count</code></pre>
+<p>Do the counts agree? ________ Which of the two would you rather
+maintain, and why? ______________________</p></li>
+<li><p>Save as <strong>L16S5</strong>.</p></li>
+</ol>
+<h2 id="the-saved-searches">The saved searches</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>L16S1</strong> — <strong>Last 7 days</strong></p>
+<pre><code>index=web sourcetype=access_combined
+| rex &quot;\((?&lt;device&gt;[^;)]+)[;)]&quot;
+| stats count by device
+| sort - count</code></pre>
+<p><strong>L16S2</strong> — <strong>Last 7 days</strong></p>
+<pre><code>index=web sourcetype=access_combined
+| rex &quot;\((?&lt;device&gt;[^;)]+)[;)]&quot;
+| rex &quot;\&quot;\s(?&lt;resp_ms&gt;\d+)\s*$&quot;
+| stats count, avg(resp_ms) as avg_ms, perc95(resp_ms) as p95_ms by device
+| eval avg_ms=round(avg_ms,0)
+| sort - p95_ms</code></pre>
+<p><strong>L16S3</strong> — <strong>Last 30 days</strong></p>
+<pre><code>index=apps sourcetype=trailmate_beta
+| rex &quot;^[^,]+,[^,]+,(?&lt;app_version&gt;[^,]+),[^,]+,user:\S+\s+DeviceName:\S+\s+action:(?&lt;result&gt;\S+)&quot;
+| stats count as total, count(eval(result=&quot;failed&quot;)) as failed by app_version
+| eval failed_pct=round(failed/total*100,1)
+| sort - failed_pct</code></pre>
+<p><strong>L16S4</strong> — <strong>Last 30 days</strong></p>
+<pre><code>index=network sourcetype=web_proxy
+| rex field=cs_url &quot;https?://(?&lt;domain&gt;[^/]+)/&quot;
+| rex field=domain &quot;^(?&lt;subdomain&gt;[^.]+)\.(?&lt;base_domain&gt;.+)$&quot;
+| stats count by subdomain
+| sort - count
+| head 10</code></pre>
+<p><strong>L16S5</strong> — <strong>Last 7 days</strong></p>
+<pre><code>index=security sourcetype=linux_secure &quot;Failed password&quot;
+| rex mode=sed field=_raw &quot;s/for (invalid user )?[A-Za-z0-9._-]+ from/for USER from/&quot;
+| rex mode=sed field=_raw &quot;s/from (\d+\.\d+)\.\d+\.\d+/from \1.x.x/&quot;
+| head 5
+| table _raw</code></pre>
+</details>
+
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 2</strong> — Several, such as iPhone, Windows, Macintosh
+and X11. Counts vary with the data, so compare with your neighbour
+rather than a fixed number.</p>
+<p><strong>Step 3</strong> — Parentheses mean grouping in a regular
+expression. Escaped, <code>\(</code> matches the literal character in
+the user-agent string. The unescaped <code>(?&lt;device&gt;…)</code> is
+the capture group.</p>
+<p><strong>Step 7</strong> — Dropping the end anchor lets
+<code>\d+</code> match the first number that follows any quotation mark
+and space, which is the HTTP status code rather than the response time,
+so the averages drop to about 200. Anchoring to the end of the line
+removes the ambiguity.</p>
+<p><strong>Step 13</strong> — Four: <code>user</code>,
+<code>DeviceName</code>, <code>action</code> and <code>role</code>. The
+leading timestamp contains colons, but digits precede them, so
+<code>[A-Za-z]+:</code> skips it.</p>
+<p><strong>Step 17</strong> — The counts should agree. Both read the
+same events; the difference is that <code>status</code> is a named,
+documented field and the pattern is a guess about the raw text that
+breaks the day the format changes. Reach for <code>regex</code> only
+when no field exists.</p>
+</details>
+
+</body>
+</html>

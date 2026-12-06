@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 11 — Creating and Using Macros</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-11--creating-and-using-macros">Lab 11 — Creating and Using
+Macros</h1>
+<p><strong>Module 11 · Creating and Using Macros</strong></p>
+<p><strong>Scenario:</strong> the VP of Sales wants ad-hoc totals for
+European retail sales, converted into local currency, without learning
+SPL.</p>
+<h2 id="task-1--build-a-basic-macro">Task 1 — Build a basic macro</h2>
+<ol type="1">
+<li><p>Over <strong>Last 30 days</strong>, total retail sales by product
+for the European vendors.</p>
+<pre><code>index=sales sourcetype=vendor_sales
+  VendorCountry IN (&quot;Germany&quot;, &quot;France&quot;, &quot;Italy&quot;)
+| stats sum(price) as USD by product_name
+| sort - USD</code></pre></li>
+<li><p>Format the total as currency.</p>
+<pre><code>| eval USD = &quot;$&quot; + tostring(USD, &quot;commas&quot;)</code></pre>
+<blockquote>
+<p>The dollar sign must be quoted. An unquoted <code>$</code> is a
+syntax error, and the message you get back will not say so clearly.</p>
+</blockquote></li>
+<li><p>Copy the whole search somewhere safe — you need it
+twice.</p></li>
+<li><p>Go to <strong>Settings → Advanced search → Search macros</strong>
+and click <strong>New Search Macro</strong>.</p></li>
+<li><p>Set Destination app to <code>splunk_intadv</code>, Name to
+<code>europe_sales</code>, and paste the search into
+<strong>Definition</strong>. Save.</p></li>
+</ol>
+<h2 id="task-2--use-it">Task 2 — Use it</h2>
+<ol start="6" type="1">
+<li><p>Back in the <strong>CLASS: Intermediate</strong> app, over
+<strong>Last 30 days</strong>, run:</p>
+<pre><code>`europe_sales`</code></pre>
+<blockquote>
+<p>Those are backticks, not apostrophes. This is the single most common
+macro mistake and the error message does not point at it.</p>
+</blockquote></li>
+<li><p>Now pipe the macro into something else:</p>
+<pre><code>`europe_sales` | head 5</code></pre>
+<p>Why does this work, given the macro already ends in a
+<code>sort</code>?</p>
+<hr /></li>
+</ol>
+<h2 id="task-3--a-macro-with-arguments">Task 3 — A macro with
+arguments</h2>
+<ol start="8" type="1">
+<li><p>Run the full version, which converts to a second currency:</p>
+<pre><code>index=sales sourcetype=vendor_sales
+  VendorCountry IN (&quot;Germany&quot;, &quot;France&quot;, &quot;Italy&quot;)
+| stats sum(price) as USD by product_name
+| eval euro = &quot;€&quot; . tostring(round(USD*0.92, 2), &quot;commas&quot;),
+       USD  = &quot;$&quot; + tostring(USD, &quot;commas&quot;)</code></pre></li>
+<li><p>You are going to turn the second half into a macro taking the
+currency name, symbol and rate.</p></li>
+<li><p>Create a new macro named
+<strong><code>to_currency(3)</code></strong> in
+<code>splunk_intadv</code>.</p></li>
+<li><p>Definition:</p>
+<pre><code>stats sum(price) as USD by product_name
+| eval $currency$ = &quot;$symbol$&quot; . tostring(round(USD*$rate$, 2), &quot;commas&quot;),
+       USD = &quot;$&quot; + tostring(USD, &quot;commas&quot;)</code></pre></li>
+<li><p>In <strong>Arguments</strong>, type:
+<code>currency,symbol,rate</code></p>
+<p>The order must match the order the definition uses them.</p></li>
+<li><p>Save.</p></li>
+</ol>
+<h2 id="task-4--call-it">Task 4 — Call it</h2>
+<ol start="14" type="1">
+<li><p>Over <strong>Last 30 days</strong>:</p>
+<pre><code>index=sales sourcetype=vendor_sales
+  VendorCountry IN (&quot;Germany&quot;, &quot;France&quot;, &quot;Italy&quot;)
+| `to_currency(euro,€,0.92)`</code></pre>
+<blockquote>
+<p>Copy the € from this document if you cannot type it.</p>
+</blockquote></li>
+<li><p>Run it again for the United Kingdom, converting to pounds. You
+will need to change <em>both</em> the country filter and the macro
+arguments:</p>
+<pre><code>index=sales sourcetype=vendor_sales VendorCountry=&quot;United Kingdom&quot;
+| `to_currency(GBP,£,0.79)`</code></pre></li>
+<li><p>Note that the macro definition begins with <code>stats</code>,
+but the call site supplies the leading pipe. Why is that a better design
+than putting the pipe inside the macro? ______________________</p></li>
+</ol>
+<h2 id="task-5--validate-the-arguments">Task 5 — Validate the
+arguments</h2>
+<ol start="17" type="1">
+<li><p>Open <code>to_currency(3)</code> from <strong>Settings → Advanced
+search → Search macros</strong>. You may need to set
+<strong>Owner</strong> to your user name to see it.</p></li>
+<li><p>In <strong>Validation Expression</strong> type:</p>
+<pre><code>isnum($rate$)</code></pre></li>
+<li><p>In <strong>Validation Error Message</strong> type:</p>
+<pre><code>to_currency expects a numeric rate, as in `to_currency(euro,€,0.92)`</code></pre></li>
+<li><p>Save, and deliberately call it badly:</p>
+<pre><code>index=sales sourcetype=vendor_sales
+| `to_currency(euro,€,.xxx)`</code></pre></li>
+<li><p>Confirm your message appears.</p></li>
+<li><p>Run it once more <em>without</em> the validation (remove it
+temporarily) and compare the error you get. Which would you rather hand
+a VP?</p>
+<hr /></li>
+</ol>
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 7</strong> — A macro is plain text substitution. Splunk
+pastes the definition in and parses the result, so the macro's last
+command and your <code>| head 5</code> simply become adjacent commands
+in one pipeline.</p>
+<p><strong>Step 16</strong> — Keeping the pipe at the call site makes
+the macro composable. It can follow any base search the caller likes. A
+macro that starts with its own pipe can only ever be dropped in where
+the author anticipated.</p>
+<p><strong>Step 22</strong> — Without validation you get a parse error
+from somewhere inside the expanded search, referring to text the user
+never typed. With it, you get a sentence telling them exactly what to
+fix.</p>
+</details>
+
+</body>
+</html>

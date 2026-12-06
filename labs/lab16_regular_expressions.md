@@ -228,8 +228,8 @@ matches the literal character in the user-agent string. The unescaped `(?<device
 is the capture group.
 
 **Step 7** — Dropping the end anchor lets `\d+` match the first number that
-follows any quotation mark and space, which can be the byte count rather than the
-response time. Anchoring to the end of the line removes the ambiguity.
+follows any quotation mark and space, which is the HTTP status code rather than
+the response time, so the averages drop to about 200. Anchoring to the end of the line removes the ambiguity.
 
 **Step 13** — Four: `user`, `DeviceName`, `action` and `role`. The leading
 timestamp contains colons, but digits precede them, so `[A-Za-z]+:` skips it.

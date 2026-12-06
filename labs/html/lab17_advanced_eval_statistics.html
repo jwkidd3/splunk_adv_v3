@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 17 — Advanced eval and Statistics</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-17--advanced-eval-and-statistics">Lab 17 — Advanced eval and
+Statistics</h1>
+<p><strong>Module 18 · Advanced eval and Statistical
+Commands</strong></p>
+<p><code>stats</code> collapses events. <code>eventstats</code> and
+<code>streamstats</code> keep them and add context: the total beside
+every row, the previous value beside this one. That difference unlocks
+percentages, running totals, moving averages and gap detection.</p>
+<h2 id="task-1--share-of-the-whole-with-eventstats">Task 1 — Share of
+the whole with eventstats</h2>
+<p><strong>Scenario:</strong> finance wants each product's share of
+total revenue.</p>
+<ol type="1">
+<li><p>Over <strong>Last 30 days</strong>:</p>
+<pre><code>index=sales sourcetype=sales_entries
+| stats sum(total) as revenue by product_name
+| eventstats sum(revenue) as grand_total
+| eval share_pct=round(revenue/grand_total*100,1)
+| sort - revenue
+| table product_name, revenue, share_pct</code></pre></li>
+<li><p>Which product leads, and what share does it hold?
+______________________</p></li>
+<li><p>Add a second <code>eventstats</code> so each product is also
+compared with the category it belongs to.</p>
+<pre><code>index=sales sourcetype=sales_entries
+| stats sum(total) as revenue by categoryId, product_name
+| eventstats sum(revenue) as category_total by categoryId
+| eval category_share=round(revenue/category_total*100,1)
+| sort categoryId, - revenue</code></pre></li>
+<li><p>Why is <code>stats sum(total) by product_name</code> alone unable
+to produce the share?</p>
+<hr /></li>
+<li><p>Save as <strong>L17S1</strong>.</p></li>
+</ol>
+<h2
+id="task-2--running-totals-and-moving-averages-with-streamstats">Task 2
+— Running totals and moving averages with streamstats</h2>
+<ol start="6" type="1">
+<li><p>Over <strong>Last 30 days</strong>:</p>
+<pre><code>index=sales sourcetype=sales_entries
+| timechart span=1d sum(total) as revenue
+| streamstats sum(revenue) as running_total
+| streamstats window=7 avg(revenue) as avg_7d
+| eval avg_7d=round(avg_7d,0)</code></pre></li>
+<li><p>Switch to the <strong>Visualization</strong> tab as a line chart
+with <code>revenue</code> and <code>avg_7d</code>. What does the moving
+average do to the daily noise?</p>
+<hr /></li>
+<li><p>Flag days that sit far from their own trend.</p>
+<pre><code>index=sales sourcetype=sales_entries
+| timechart span=1d sum(total) as revenue
+| streamstats window=7 avg(revenue) as avg_7d stdev(revenue) as sd_7d
+| eval upper=avg_7d+2*sd_7d
+| where revenue&gt;upper</code></pre>
+<p>Which day stands out, and by roughly how much?
+______________________</p></li>
+<li><p>Save as <strong>L17S2</strong>.</p></li>
+</ol>
+<h2 id="task-3--per-group-sequences">Task 3 — Per-group sequences</h2>
+<p><strong>Scenario:</strong> security wants to know how long it takes a
+user's <em>second</em> failed login to follow their first.</p>
+<ol start="10" type="1">
+<li><p>Over <strong>Last 30 days</strong>:</p>
+<pre><code>index=security sourcetype=linux_secure vendor_action=Failed
+| sort 0 user _time
+| streamstats count as nth, earliest(_time) as first_failure by user
+| where nth=2
+| eval hours_between=round((_time-first_failure)/3600,1)
+| table user, hours_between</code></pre></li>
+<li><p>Why does <code>sort 0 user _time</code> come first? What would
+<code>streamstats</code> count if the events arrived newest-first?
+______________________</p></li>
+<li><p>Save as <strong>L17S3</strong>.</p></li>
+</ol>
+<h2 id="task-4--conditional-logic-and-network-tests">Task 4 —
+Conditional logic and network tests</h2>
+<ol start="13" type="1">
+<li><p>Over <strong>Last 7 days</strong>, bucket proxy traffic by
+size.</p>
+<pre><code>index=network sourcetype=web_proxy
+| eval size_class=case(sc_bytes&lt;2000000, &quot;small&quot;,
+                       sc_bytes&lt;7000000, &quot;medium&quot;,
+                       true(), &quot;large&quot;)
+| stats count, sum(sc_bytes) as bytes by size_class</code></pre></li>
+<li><p>Classify firewall sources as internal or external with
+<code>cidrmatch</code>.</p>
+<pre><code>index=network sourcetype=firewall
+| eval scope=if(cidrmatch(&quot;10.0.0.0/8&quot;, src_ip), &quot;internal&quot;, &quot;external&quot;)
+| stats count by scope, action</code></pre></li>
+<li><p>What does <code>true()</code> do in the last branch of a
+<code>case</code>? What happens to an event that matches no branch and
+has no <code>true()</code>? ______________________</p></li>
+<li><p>Save as <strong>L17S4</strong>.</p></li>
+</ol>
+<h2 id="task-5--multivalue-fields">Task 5 — Multivalue fields</h2>
+<ol start="17" type="1">
+<li><p>Over <strong>Last 30 days</strong>, list the products each
+channel sold and count them.</p>
+<pre><code>index=sales sourcetype=sales_entries
+| stats values(product_name) as products, dc(product_name) as product_count by channel
+| eval products=mvjoin(products, &quot;, &quot;)</code></pre></li>
+<li><p>Expand one row per product instead.</p>
+<pre><code>index=sales sourcetype=sales_entries
+| stats values(product_name) as products by channel
+| mvexpand products
+| stats count by products
+| sort - count</code></pre>
+<p>Which channel sells the fewest products, and which products are sold
+by only two channels? ______________________</p></li>
+<li><p>When would you prefer <code>values()</code> over
+<code>list()</code>? ______________________</p></li>
+<li><p>Save as <strong>L17S5</strong>.</p></li>
+</ol>
+<h2 id="task-6--locating-addresses">Task 6 — Locating addresses</h2>
+<p><strong>Scenario:</strong> where in the world are the people buying
+from the store, and where is the blocked inbound firewall traffic coming
+from?</p>
+<ol start="21" type="1">
+<li><p>Over <strong>Last 7 days</strong>, resolve the purchasing
+addresses.</p>
+<pre><code>index=web sourcetype=access_combined action=purchase status=200
+| iplocation clientip
+| stats count by Country
+| sort - count</code></pre>
+<p>Check the Fields sidebar for <code>City</code>, <code>Region</code>,
+<code>lat</code> and <code>lon</code>.</p></li>
+<li><p>Plot them. Change the visualization to <strong>Cluster
+Map</strong> if it does not appear automatically.</p>
+<pre><code>index=web sourcetype=access_combined action=purchase status=200
+| iplocation clientip
+| geostats count by Country</code></pre></li>
+<li><p>Some addresses get no location. Check how many here.</p>
+<pre><code>index=web sourcetype=access_combined action=purchase status=200
+| iplocation clientip
+| stats count(eval(isnull(Country))) as unlocated, count as total</code></pre>
+<p>________ of ________. What kind of address does
+<code>iplocation</code> fail on, and what would you do about it before
+mapping? ______________________</p></li>
+<li><p>Combine it with Task 4. Locate only the <strong>external</strong>
+firewall sources and see which countries blocked traffic came from.</p>
+<pre><code>index=network sourcetype=firewall action=blocked
+| eval scope=if(cidrmatch(&quot;10.0.0.0/8&quot;, src_ip), &quot;internal&quot;, &quot;external&quot;)
+| where scope=&quot;external&quot;
+| iplocation src_ip
+| stats count by Country
+| sort - count</code></pre>
+<p>Why filter before <code>iplocation</code> rather than after?
+______________________</p></li>
+<li><p>Save step 22 as <strong>L17S6</strong>.</p></li>
+</ol>
+<h2 id="the-saved-searches">The saved searches</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>L17S1</strong> — <strong>Last 30 days</strong></p>
+<pre><code>index=sales sourcetype=sales_entries
+| stats sum(total) as revenue by product_name
+| eventstats sum(revenue) as grand_total
+| eval share_pct=round(revenue/grand_total*100,1)
+| sort - revenue
+| table product_name, revenue, share_pct</code></pre>
+<p><strong>L17S2</strong> — <strong>Last 30 days</strong></p>
+<pre><code>index=sales sourcetype=sales_entries
+| timechart span=1d sum(total) as revenue
+| streamstats sum(revenue) as running_total
+| streamstats window=7 avg(revenue) as avg_7d
+| eval avg_7d=round(avg_7d,0)</code></pre>
+<p><strong>L17S3</strong> — <strong>Last 30 days</strong></p>
+<pre><code>index=security sourcetype=linux_secure vendor_action=Failed
+| sort 0 user _time
+| streamstats count as nth, earliest(_time) as first_failure by user
+| where nth=2
+| eval hours_between=round((_time-first_failure)/3600,1)
+| table user, hours_between</code></pre>
+<p><strong>L17S4</strong> — <strong>Last 7 days</strong></p>
+<pre><code>index=network sourcetype=firewall
+| eval scope=if(cidrmatch(&quot;10.0.0.0/8&quot;, src_ip), &quot;internal&quot;, &quot;external&quot;)
+| stats count by scope, action</code></pre>
+<p><strong>L17S5</strong> — <strong>Last 30 days</strong></p>
+<pre><code>index=sales sourcetype=sales_entries
+| stats values(product_name) as products, dc(product_name) as product_count by channel
+| eval products=mvjoin(products, &quot;, &quot;)</code></pre>
+<p><strong>L17S6</strong> — <strong>Last 7 days</strong></p>
+<pre><code>index=web sourcetype=access_combined action=purchase status=200
+| iplocation clientip
+| geostats count by Country</code></pre>
+</details>
+
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 4</strong> — <code>stats</code> returns one row per
+product and discards the rest, so no row can see the total.
+<code>eventstats</code> computes the total across all rows and writes it
+onto every one, which is what the division needs.</p>
+<p><strong>Step 7</strong> — It smooths the day-to-day variation and
+shows direction. The moving average lags the data by about half its
+window.</p>
+<p><strong>Step 8</strong> — One day is far above the rest, at about
+three times its 7-day average: a promotion a few days before the data
+was generated. Natural variation may flag a smaller day as well.</p>
+<p><strong>Step 11</strong> — <code>streamstats</code> works through
+events in the order it receives them. Search results arrive
+newest-first, so without the sort the "second" failure would really be
+the second most recent, and <code>first_failure</code> would hold the
+wrong timestamp.</p>
+<p><strong>Step 15</strong> — <code>true()</code> always matches, so it
+acts as the default branch. An event matching no branch gets a null
+value, which then disappears from <code>stats ... by</code> unless you
+handle it.</p>
+<p><strong>Step 18</strong> — <code>phone</code> sells the fewest: it
+has no footwear or apparel. <code>online</code> sells all 14,
+<code>retail</code> has no navigation and <code>partner</code> no tents
+or navigation. The two navigation products, the Meridian GPS and the
+Lodestone Compass, are sold by only two channels (<code>online</code>
+and <code>phone</code>).</p>
+<p><strong>Step 19</strong> — <code>values()</code> returns each
+distinct value once, sorted. <code>list()</code> keeps duplicates and
+original order, and is capped at 100 values. Use <code>values()</code>
+for "which" and <code>list()</code> for "in what order".</p>
+<p><strong>Step 23</strong> — Expect none or very few: the purchasing
+addresses are public. Private and reserved addresses (such as 10.x.x.x)
+have no location, and so do public addresses missing from the bundled
+database. Filter them out, or
+<code>fillnull value="Unknown" Country</code>, before mapping so they do
+not form an unlabelled bucket.</p>
+<p><strong>Step 24</strong> — Internal 10.x.x.x addresses have no
+location. Filtering first means <code>iplocation</code> only works on
+events it can resolve, and no unlabelled bucket reaches the chart.</p>
+</details>
+
+</body>
+</html>

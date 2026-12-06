@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3 — Transforming Commands and Charts</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-3--transforming-commands-and-charts">Lab 3 — Transforming
+Commands and Charts</h1>
+<p><strong>Module 3 · Commands for Visualizations</strong></p>
+<p>You will build three visualizations and collect them on a dashboard
+that later labs reuse.</p>
+<h2 id="task-1--authentication-outcomes-by-source-address">Task 1 —
+Authentication outcomes by source address</h2>
+<ol type="1">
+<li><p>Search the security index over <strong>Last 7 days</strong> for
+events that are <em>not</em> session openings.</p>
+<pre><code>index=security sourcetype=linux_secure NOT &quot;session opened&quot;</code></pre></li>
+<li><p>Count them by outcome and source address.
+<code>vendor_action</code> is supplied by the <code>linux_secure</code>
+sourcetype; check the Fields sidebar if you do not see it.</p>
+<pre><code>index=security sourcetype=linux_secure NOT &quot;session opened&quot;
+| chart count over src_ip by vendor_action</code></pre></li>
+<li><p>Switch to the <strong>Visualization</strong> tab and choose
+<strong>Column Chart</strong>.</p></li>
+<li><p>Ninety source addresses is more than a chart can show. Narrow it
+to the ten busiest.</p>
+<pre><code>index=security sourcetype=linux_secure NOT &quot;session opened&quot;
+| chart count over src_ip by vendor_action
+| addtotals
+| sort - Total
+| head 10
+| fields - Total</code></pre>
+<blockquote>
+<p><code>limit</code> and <code>useother</code> would be the obvious
+reach here and neither does anything: both apply to the
+<strong><code>by</code></strong> field, and <code>vendor_action</code>
+has two values. There is no OTHER column to remove. Task 2 uses them on
+a <code>by</code> field with fourteen values, where they do exactly what
+you would expect.</p>
+</blockquote></li>
+<li><p>Click <strong>Format</strong>, and under General set
+<strong>Stack Mode</strong> to <em>Stacked</em>.</p></li>
+<li><p>Save as a report named <strong>L3S1</strong>.</p></li>
+<li><p>From the confirmation screen click <strong>Add to
+Dashboard</strong>, and create a new dashboard:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboard</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Title</td>
+<td><code>IT Ops</code></td>
+</tr>
+<tr>
+<td>Panel title</td>
+<td><code>Accepted vs Failed by Source</code></td>
+</tr>
+<tr>
+<td>Powered by</td>
+<td>Report</td>
+</tr>
+</tbody>
+</table></li>
+<li><p>View the dashboard, click <strong>Edit</strong>, open the panel's
+<strong>More actions</strong> menu, choose <strong>Edit
+Drilldown</strong>, and set <em>On click</em> to <strong>Link to
+search</strong>. Apply and save.</p></li>
+<li><p>Click a bar. Where does it take you?
+______________________</p></li>
+</ol>
+<h2 id="task-2--five-best-sellers-by-country">Task 2 — Five best sellers
+by country</h2>
+<p>VendorID ranges carry meaning:</p>
+<table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Region</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1000–2999</td>
+<td>United States</td>
+</tr>
+<tr>
+<td>3000–3999</td>
+<td>Canada</td>
+</tr>
+<tr>
+<td>4000–4999</td>
+<td>Latin America</td>
+</tr>
+<tr>
+<td>5000–6999</td>
+<td>Europe &amp; Middle East</td>
+</tr>
+<tr>
+<td>7000–8999</td>
+<td>Asia Pacific</td>
+</tr>
+<tr>
+<td>9000–9900</td>
+<td>Africa</td>
+</tr>
+<tr>
+<td>9901–9999</td>
+<td>Outliers</td>
+</tr>
+</tbody>
+</table>
+<ol start="10" type="1">
+<li><p>Over <strong>Last 7 days</strong>, find retail sales from North
+America.</p>
+<pre><code>index=sales sourcetype=vendor_sales VendorID&lt;4000</code></pre></li>
+<li><p>Count the events over <code>VendorCountry</code>.</p></li>
+<li><p>Split by product with a <code>by</code> clause on
+<code>product_name</code>.</p></li>
+<li><p>Keep only the five best sellers with <code>limit=5</code>, and
+drop the OTHER column.</p></li>
+<li><p>Show it as a <strong>Column Chart</strong>. In
+<strong>Format</strong>, label the X axis <code>Country</code> and the Y
+axis <code>Volume</code>, then change the Y axis scale from linear to
+<strong>Log</strong>.</p></li>
+<li><p>Why does a log scale help here? ______________________</p></li>
+<li><p>Save as <strong>L3S2</strong>.</p></li>
+</ol>
+<h2 id="task-3--employee-web-usage-over-time">Task 3 — Employee web
+usage over time</h2>
+<ol start="17" type="1">
+<li><p>Click <strong>Search</strong> to clear the formatting you set in
+Task 2.</p></li>
+<li><p>Over <strong>Last 24 hours</strong>, time-chart proxy traffic by
+category.</p>
+<pre><code>index=network sourcetype=web_proxy
+| timechart count by usage</code></pre></li>
+<li><p>Change the visualization to <strong>Line Chart</strong> and save
+as <strong>L3S3</strong>.</p></li>
+<li><p>Add it to the <code>IT Ops</code> dashboard in a panel named
+<code>Internet Usage - Last 24 Hours</code>. Close the confirmation
+without viewing.</p></li>
+<li><p>Open the <strong>Trellis</strong> tab, tick <strong>Use Trellis
+Layout</strong>, and set Scale to <strong>Independent</strong>.</p></li>
+<li><p>Save as <strong>L3S4</strong> and add it to <code>IT Ops</code>
+as <code>Internet Usage by Category</code>.</p></li>
+<li><p>Compare the two panels. What does Independent scaling reveal that
+the single line chart hid? ______________________</p></li>
+<li><p>Edit the dashboard, arrange the panels sensibly, and
+save.</p></li>
+</ol>
+<blockquote>
+<p>Formatting choices persist between searches. If your next chart
+appears trellised for no reason, that is why — turn it off in the
+Trellis tab.</p>
+</blockquote>
+<h2 id="the-saved-searches">The saved searches</h2>
+<p>Each report as it stands at the moment you save it, assembled from
+the steps that build it. Useful for checking a student's screen, or for
+picking the lab up in the middle.</p>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>L3S1</strong> — step 6, <strong>Last 7 days</strong></p>
+<pre><code>index=security sourcetype=linux_secure NOT &quot;session opened&quot;
+| chart count over src_ip by vendor_action
+| addtotals
+| sort - Total
+| head 10
+| fields - Total</code></pre>
+<blockquote>
+<p>Stacked column chart.</p>
+</blockquote>
+<p><strong>L3S2</strong> — step 16, <strong>Last 7 days</strong></p>
+<pre><code>index=sales sourcetype=vendor_sales VendorID&lt;4000
+| chart count over VendorCountry by product_name limit=5 useother=f</code></pre>
+<blockquote>
+<p>Column chart, Y axis on a log scale.</p>
+</blockquote>
+<p><strong>L3S3</strong> — step 19, <strong>Last 24 hours</strong></p>
+<pre><code>index=network sourcetype=web_proxy
+| timechart count by usage</code></pre>
+<blockquote>
+<p>Line chart.</p>
+</blockquote>
+<p><strong>L3S4</strong> — step 22, <strong>Last 24 hours</strong></p>
+<pre><code>index=network sourcetype=web_proxy
+| timechart count by usage</code></pre>
+<blockquote>
+<p>The same SPL as L3S3. Only the display differs - Trellis on, Scale
+Independent - which is saved with the report, not with the search.</p>
+</blockquote>
+</details>
+
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 9</strong> — To the search that produced the clicked
+bar, with the series and X-axis values added as filters. Use the
+browser's Back button to return.</p>
+<p><strong>Step 11</strong> — Over <strong>Last 7 days</strong>:</p>
+<pre><code>index=sales sourcetype=vendor_sales VendorID&lt;4000
+| chart count over VendorCountry</code></pre>
+<p><strong>Step 12</strong> —</p>
+<pre><code>index=sales sourcetype=vendor_sales VendorID&lt;4000
+| chart count over VendorCountry by product_name</code></pre>
+<p>Two rows — the United States and Canada — and ten product columns
+(<code>chart</code>'s default limit), plus an OTHER column holding the
+other four products.</p>
+<p><strong>Step 13</strong> —</p>
+<pre><code>index=sales sourcetype=vendor_sales VendorID&lt;4000
+| chart count over VendorCountry by product_name limit=5 useother=f</code></pre>
+<p><code>limit=5</code> keeps the five largest <code>product_name</code>
+series and <code>useother=f</code> drops the OTHER column that would
+otherwise collect the other nine.</p>
+<p>Both options act on the <strong><code>by</code></strong> field. That
+is why they work here and did nothing in Task 1, where the
+<code>by</code> field had only two values.</p>
+<p><strong>Step 15</strong> — The United States sells several times as
+much as Canada, so on a linear axis Canada's columns are squashed. A log
+scale makes their shape visible while keeping the ordering honest.</p>
+<p><strong>Step 23</strong> — Low-volume categories have their own shape
+and their own peaks. On a shared axis they are a flat line along the
+bottom. The trade-off is that you can no longer compare magnitudes
+across panels by eye.</p>
+</details>
+
+</body>
+</html>

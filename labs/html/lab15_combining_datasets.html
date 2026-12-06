@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 15 — Combining Datasets</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-15--combining-datasets">Lab 15 — Combining Datasets</h1>
+<p><strong>Module 16 · Combining Datasets</strong></p>
+<p>Four ways to bring two sources together — <code>join</code>,
+<code>append</code>, <code>union</code> and the one you should usually
+reach for instead.</p>
+<h2 id="task-1--join-on-a-shared-field">Task 1 — join on a shared
+field</h2>
+<p><strong>Scenario:</strong> the store logs record which product was
+bought. The order system records what it was worth. Nobody has both.</p>
+<ol type="1">
+<li><p>Look at each side separately, over <strong>Last 30
+days</strong>.</p>
+<pre><code>index=web sourcetype=access_combined action=purchase
+| stats count as checkouts by productId</code></pre>
+<pre><code>index=sales sourcetype=sales_entries
+| stats sum(total) as revenue by productId</code></pre></li>
+<li><p>Both carry <code>productId</code>. Join on it.</p>
+<pre><code>index=web sourcetype=access_combined action=purchase
+| join productId
+    [search index=sales sourcetype=sales_entries
+     | stats sum(total) as revenue by productId]
+| stats count as checkouts, values(revenue) as revenue by productId</code></pre></li>
+<li><p>How many rows come back, and how many products does the catalogue
+have?</p>
+<hr /></li>
+<li><p>Save as <strong>L15S1</strong>.</p></li>
+</ol>
+<h2 id="task-2--join-types-and-joining-fields-with-different-names">Task
+2 — Join types, and joining fields with different names</h2>
+<p><strong>Scenario:</strong> security wants failed logins annotated
+with the department the account belongs to. The firewall data knows
+departments. It calls the account <code>Username</code>, not
+<code>user</code>.</p>
+<ol start="5" type="1">
+<li><p>A join needs the field to have the same name on both sides.
+Rename inside the subsearch.</p>
+<pre><code>index=security sourcetype=linux_secure vendor_action=Failed
+| join type=left user
+    [search index=network sourcetype=firewall
+     | rename Username as user
+     | stats values(Department) as dept by user]
+| fillnull value=&quot;(none)&quot; dept
+| stats count by user, dept
+| sort - count</code></pre>
+<blockquote>
+<p>The sample firewall data assigns departments at random, so a matched
+account lists many departments. Watch which accounts have none.
+<code>fillnull</code> keeps those in the table:
+<code>stats ... by</code> drops rows with an empty field.</p>
+</blockquote></li>
+<li><p>Some rows show <code>(none)</code> for <code>dept</code>. What
+does <code>type=left</code> do that the default does not?
+______________________</p></li>
+<li><p>Change <code>type=left</code> to the default by removing it, and
+compare the row count. Which accounts disappeared, and is that what you
+want here?</p>
+<hr /></li>
+<li><p>Save as <strong>L15S2</strong>.</p></li>
+</ol>
+<blockquote>
+<p><strong>The limit that matters.</strong> <code>join</code> has the
+same 10,000-row subsearch ceiling as Lab 14, and the same silent
+truncation. On anything large this is the reason to use
+<code>stats</code> instead, which Task 5 covers.</p>
+</blockquote>
+<h2 id="task-3--append">Task 3 — append</h2>
+<p><code>join</code> matches rows together side by side.
+<code>append</code> puts one result set <em>underneath</em> another.</p>
+<ol start="9" type="1">
+<li><p>Count server errors on the store and on the proxy, and stack
+them.</p>
+<pre><code>index=web sourcetype=access_combined status&gt;=500
+| stats count as errors by host
+| append
+    [search index=network sourcetype=web_proxy sc_http_status&gt;=500
+     | stats count as errors by s_hostname]</code></pre></li>
+<li><p>The result has two columns, <code>host</code> and
+<code>s_hostname</code>, each half empty. Fix it by normalising the
+field name in the appended search.</p>
+<pre><code>| append
+    [search index=network sourcetype=web_proxy sc_http_status&gt;=500
+     | rename s_hostname as host
+     | stats count as errors by host]</code></pre></li>
+<li><p>Save as <strong>L15S3</strong>.</p></li>
+</ol>
+<h2 id="task-4--union">Task 4 — union</h2>
+<ol start="12" type="1">
+<li><p><code>union</code> does the same job more cleanly, and runs both
+sides in parallel.</p>
+<pre><code>| union
+    [search index=web sourcetype=access_combined status&gt;=500
+     | stats count as errors by sourcetype]
+    [search index=network sourcetype=web_proxy sc_http_status&gt;=500
+     | stats count as errors by sourcetype]</code></pre></li>
+<li><p>Note the leading pipe. <code>union</code> is a generating
+command, so it must come first. What happens if you drop it?
+______________________</p></li>
+<li><p>Save as <strong>L15S4</strong>.</p></li>
+</ol>
+<h2 id="task-5--the-one-you-should-usually-use">Task 5 — The one you
+should usually use</h2>
+<ol start="15" type="1">
+<li><p>Answer Task 1's question again without <code>join</code>.</p>
+<pre><code>(index=web sourcetype=access_combined action=purchase)
+    OR (index=sales sourcetype=sales_entries)
+| stats count(eval(sourcetype==&quot;access_combined&quot;)) as checkouts,
+        sum(total) as revenue
+        by productId</code></pre>
+<blockquote>
+<p>Those parentheses are load-bearing. In a search, <code>OR</code>
+binds tighter than the implied <code>AND</code>, so without them Splunk
+reads this as
+<code>index=web AND sourcetype=access_combined AND (action=purchase OR index=sales) AND sourcetype=sales_entries</code>
+— two sourcetypes at once, which nothing satisfies. Drop them and run
+it: zero results, no error.</p>
+</blockquote></li>
+<li><p>Compare the two in the Job Inspector.</p>
+<table>
+<thead>
+<tr>
+<th>Search</th>
+<th>Elapsed</th>
+<th>scanCount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L15S1 (<code>join</code>)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Step 15 (<code>stats</code>)</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Which reads more clearly to you? Which would you trust on a year
+of data?</p>
+<hr /></li>
+<li><p>Save as <strong>L15S5</strong>.</p></li>
+</ol>
+<h2 id="task-6--choosing">Task 6 — Choosing</h2>
+<ol start="19" type="1">
+<li><p>Fill this in from what you have seen:</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Reach for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add a product name to every event</td>
+<td></td>
+</tr>
+<tr>
+<td>Two sources sharing a key, both large</td>
+<td></td>
+</tr>
+<tr>
+<td>Two sources sharing a key, one tiny</td>
+<td></td>
+</tr>
+<tr>
+<td>Stack two result sets into one table</td>
+<td></td>
+</tr>
+<tr>
+<td>Same question asked of several indexes</td>
+<td></td>
+</tr>
+</tbody>
+</table></li>
+</ol>
+<h2 id="the-saved-searches">The saved searches</h2>
+<p>Each report as it stands at the moment you save it, assembled from
+the steps that build it. Useful for checking a student's screen, or for
+picking the lab up in the middle.</p>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>L15S1</strong> — step 4, <strong>Last 30 days</strong></p>
+<pre><code>index=web sourcetype=access_combined action=purchase
+| join productId
+    [search index=sales sourcetype=sales_entries
+     | stats sum(total) as revenue by productId]
+| stats count as checkouts, values(revenue) as revenue by productId</code></pre>
+<p><strong>L15S2</strong> — step 8, <strong>Last 30 days</strong></p>
+<pre><code>index=security sourcetype=linux_secure vendor_action=Failed
+| join type=left user
+    [search index=network sourcetype=firewall
+     | rename Username as user
+     | stats values(Department) as dept by user]
+| fillnull value=&quot;(none)&quot; dept
+| stats count by user, dept
+| sort - count</code></pre>
+<blockquote>
+<p><code>type=left</code> kept, as step 7 concludes it should be.</p>
+</blockquote>
+<p><strong>L15S3</strong> — step 11, <strong>Last 30 days</strong></p>
+<pre><code>index=web sourcetype=access_combined status&gt;=500
+| stats count as errors by host
+| append
+    [search index=network sourcetype=web_proxy sc_http_status&gt;=500
+     | rename s_hostname as host
+     | stats count as errors by host]</code></pre>
+<blockquote>
+<p>With the <code>rename</code> from step 10, so there is one
+<code>host</code> column rather than two.</p>
+</blockquote>
+<p><strong>L15S4</strong> — step 14, <strong>Last 30 days</strong></p>
+<pre><code>| union
+    [search index=web sourcetype=access_combined status&gt;=500
+     | stats count as errors by sourcetype]
+    [search index=network sourcetype=web_proxy sc_http_status&gt;=500
+     | stats count as errors by sourcetype]</code></pre>
+<blockquote>
+<p>The leading pipe is required: <code>union</code> generates its own
+results.</p>
+</blockquote>
+<p><strong>L15S5</strong> — step 18, <strong>Last 30 days</strong></p>
+<pre><code>(index=web sourcetype=access_combined action=purchase)
+    OR (index=sales sourcetype=sales_entries)
+| stats count(eval(sourcetype==&quot;access_combined&quot;)) as checkouts,
+        sum(total) as revenue
+        by productId</code></pre>
+<blockquote>
+<p>The parentheses are load-bearing - see the note on step 15.</p>
+</blockquote>
+</details>
+
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 3</strong> — Fourteen, matching the catalogue exactly,
+because every product appears in both sources. Real joins rarely land
+that cleanly, which is what Task 2 is about.</p>
+<p><strong>Step 6</strong> — The default is an inner join: a row
+survives only if the field matches on both sides. <code>type=left</code>
+keeps every row from the left-hand search whether or not the subsearch
+had a match, leaving the added fields empty when it did not.</p>
+<p><strong>Step 7</strong> — Accounts with no firewall activity vanish —
+including the five privileged accounts, which are exactly the ones
+security cares about. An inner join here would quietly delete the most
+important rows. This is the practical reason to think about join type
+rather than accept the default.</p>
+<p><strong>Step 13</strong> — Without the leading pipe Splunk treats
+<code>union</code> as a search term and looks for events containing the
+word, which returns nothing. Generating commands always come first.</p>
+<p><strong>Step 16</strong> — Over <strong>Last 30 days</strong>, both
+return the same 14 rows.</p>
+<table>
+<thead>
+<tr>
+<th>Search</th>
+<th>Elapsed</th>
+<th>scanCount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L15S1 (<code>join</code>)</td>
+<td>under 1s</td>
+<td>about 2,200</td>
+</tr>
+<tr>
+<td>Step 15 (<code>stats</code>)</td>
+<td>under 1s</td>
+<td>about 7,000</td>
+</tr>
+</tbody>
+</table>
+<p>Read those scan figures carefully, because taken at face value they
+say the opposite of the truth. <code>join</code> reports only what its
+<strong>outer</strong> search read. The subsearch is a separate job, and
+it scanned another 4,800 or so events — together, the total that the
+<code>stats</code> version reports honestly, in one number.</p>
+<p>The <code>join</code> did not do less work. It did the same work and
+told you about less of it. This is worth remembering the next time a
+<code>join</code> looks cheap in the Job Inspector.</p>
+<p><strong>Step 17</strong> — Both return the same answer.
+<code>stats</code> streams, has no 10,000-row ceiling and no silent
+truncation; <code>join</code> holds the subsearch result in memory and
+discards rows past the limit without telling you. The <code>join</code>
+reads more naturally if you come from SQL, and that familiarity is most
+of why it gets used where <code>stats</code> would be safer.</p>
+<p><strong>Step 19</strong> —</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Reach for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add a product name to every event</td>
+<td>A lookup</td>
+</tr>
+<tr>
+<td>Two sources sharing a key, both large</td>
+<td><code>stats</code> by the shared field</td>
+</tr>
+<tr>
+<td>Two sources sharing a key, one tiny</td>
+<td><code>join</code>, or a lookup</td>
+</tr>
+<tr>
+<td>Stack two result sets into one table</td>
+<td><code>append</code> or <code>union</code></td>
+</tr>
+<tr>
+<td>Same question asked of several indexes</td>
+<td><code>union</code></td>
+</tr>
+</tbody>
+</table>
+</details>
+
+</body>
+</html>

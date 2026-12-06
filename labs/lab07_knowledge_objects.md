@@ -159,9 +159,9 @@ same app, including the data model you build in Lab 13. That is also the trap:
 build that model in Search & Reporting instead and the lookup is invisible to
 it, so `product_name` and `categoryId` come back empty with no error.
 
-**Step 19** — The search runs without error and returns a single row with a
-null `product_name` and the total count, because the enrichment never
-happened. No error, no warning — just a quietly wrong answer. This is why a
+**Step 19** — The search runs without error and returns no rows: `stats by`
+drops events with no `product_name`, and the enrichment never happened. No
+error, no warning — just a quietly wrong answer. This is why a
 privately scoped lookup is worse than a broken one.
 
 </details>

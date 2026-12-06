@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 10 — Creating Tags and Event Types</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-10--creating-tags-and-event-types">Lab 10 — Creating Tags
+and Event Types</h1>
+<p><strong>Module 10 · Creating Tags and Event Types</strong></p>
+<h2 id="task-1--tag-the-privileged-accounts">Task 1 — Tag the privileged
+accounts</h2>
+<p><strong>Scenario:</strong> security wants to watch failed logins
+against any variation of the admin account, without typing a five-way OR
+every time.</p>
+<ol type="1">
+<li><p>Over <strong>Last 24 hours</strong>, find failed logins for
+admin-like accounts.</p>
+<pre><code>index=security sourcetype=linux_secure &quot;Failed password&quot; user=*admin*</code></pre>
+<p>You should see five accounts: <code>admin</code>,
+<code>administrator</code>, <code>sysadmin</code>,
+<code>itmadmin</code>, <code>sapadmin</code>.</p>
+<blockquote>
+<p>Note the leading wildcard. It works, and it is expensive — Lab 2
+showed why. Fixing that is the entire point of this task.</p>
+</blockquote></li>
+<li><p>Expand an event, find the <code>user</code> row, click the
+Actions arrow and choose <strong>Edit Tags</strong>.</p></li>
+<li><p>In <strong>Tag(s)</strong> type <code>privileged</code> and
+save.</p></li>
+<li><p>Add the remaining four values. Quickest route: <strong>Settings →
+Tags &gt; List by tag name</strong>, open <code>privileged</code>, and
+add them there rather than one event at a time.</p></li>
+<li><p>Re-run the search and confirm the <code>tag</code> field appears.
+Add it to Selected Fields.</p></li>
+</ol>
+<h2 id="task-2--search-by-tag">Task 2 — Search by tag</h2>
+<ol start="6" type="1">
+<li><p>Over <strong>Last 7 days</strong>, find failed logins by
+privileged accounts:</p>
+<pre><code>index=security sourcetype=linux_secure &quot;Failed password&quot; tag=privileged</code></pre></li>
+<li><p>Compare this against the step 1 search in the Job Inspector.</p>
+<table>
+<thead>
+<tr>
+<th>Search</th>
+<th>scanCount</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user=*admin*</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>tag=privileged</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Is the tagged search faster, and does it return the same
+accounts?</p>
+<hr /></li>
+<li><p>A sixth admin account is created next month. What has to change
+for it to be included? ______________________</p></li>
+</ol>
+<h2 id="task-3--an-event-type-for-server-errors">Task 3 — An event type
+for server errors</h2>
+<p><strong>Scenario:</strong> customers report checkout failures and
+employees report proxy errors at the same time. IT Ops wants one name
+covering both.</p>
+<ol start="10" type="1">
+<li><p>Over <strong>Last 7 days</strong>, find server errors across the
+store and the proxy.</p>
+<pre><code>(index=web sourcetype=access_combined status&gt;=500)
+OR (index=network sourcetype=web_proxy sc_http_status&gt;=500)</code></pre></li>
+<li><p>Choose <strong>Save As</strong> → <strong>Event Type</strong>.
+Name it <code>web_error</code>, leave Priority at <strong>1</strong>,
+and save.</p></li>
+<li><p>Search for it:</p>
+<pre><code>eventtype=web_error</code></pre></li>
+<li><p>Expand an event and add <code>eventtype</code> to Selected
+Fields.</p></li>
+<li><p>How many sourcetypes does the event type reach? ________</p></li>
+<li><p>Try adding <code>| stats count</code> to the event type's
+<em>definition</em> and saving. What happens, and why?
+______________________</p></li>
+</ol>
+<h2 id="task-4--combining-the-two">Task 4 — Combining the two</h2>
+<ol start="16" type="1">
+<li><p>Tag the event type itself. <strong>Settings → Event
+types</strong>, open <code>web_error</code>, and add the tag
+<code>error</code>.</p></li>
+<li><p>Search <code>tag=error</code> and confirm it finds the same
+events.</p></li>
+<li><p>You now have two ways to reach these events. When would tagging
+an event type be better than searching the event type by name?</p>
+<hr /></li>
+</ol>
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 7</strong> — Run both over the same range first. Step 1
+says Last 24 hours and step 6 says Last 7 days, and comparing across two
+windows tells you nothing. Over <strong>Last 7 days</strong> on the
+reference dataset:</p>
+<table>
+<thead>
+<tr>
+<th>Search</th>
+<th>scanCount</th>
+<th>resultCount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user=*admin*</code></td>
+<td>about 500</td>
+<td>about 220</td>
+</tr>
+<tr>
+<td><code>tag=privileged</code></td>
+<td>about 220</td>
+<td>about 220</td>
+</tr>
+</tbody>
+</table>
+<p>Exact figures vary with when the data was generated. Same five
+accounts, same events. The wildcard makes Splunk read about twice as
+many events as it keeps and throw the rest away. The tag resolves to
+five exact <code>user</code> values it can look up in the index, so
+every event it reads is one it keeps — which is what
+<code>scanCount</code> equalling <code>resultCount</code> means.</p>
+<p><strong>Step 8</strong> — Yes, and the same five accounts. The tag
+resolves to an explicit list of values the index can look up directly,
+so it reads only events it will return; the leading wildcard has to read
+every candidate and filter afterwards. On this data that is half the
+events rather than a tiny fraction — the saving grows with how rare the
+tagged values are.</p>
+<p><strong>Step 9</strong> — Add the new value to the
+<code>privileged</code> tag. Nothing else — no saved search, report or
+dashboard needs editing. That is the argument for tags in one
+sentence.</p>
+<p><strong>Step 14</strong> — Two: <code>access_combined</code> and
+<code>web_proxy</code>. Depending on what apps you have installed,
+Splunk may show additional built-in event types alongside yours.</p>
+<p><strong>Step 15</strong> — It is rejected. An event type is a search
+<em>condition</em>, not a search — no pipes, no subsearches. Aggregation
+belongs in the search that uses the event type.</p>
+<p><strong>Step 18</strong> — When you want a family of conditions under
+one name. Tag <code>web_error</code>, <code>db_error</code> and
+<code>auth_error</code> all as <code>error</code> and a single
+<code>tag=error</code> covers all three, including ones added later.
+This is exactly how the CIM composes its models.</p>
+</details>
+
+</body>
+</html>

@@ -61,8 +61,8 @@
 
     > An hour is too short a window for this question: the generated failures
     > work out at roughly three an hour across all 125 accounts, so no single
-    > account reaches four. Over 24 hours three accounts qualify; over 7 days,
-    > twenty-six.
+    > account reaches four. Over 24 hours a handful of accounts qualify; over
+    > 7 days, a couple of dozen or so.
 
 12. Keep only accounts with more than three, sorted descending.
 
@@ -203,8 +203,8 @@ or decide that a null is the honest answer and leave it.
 
 **Step 13** — `where` is case sensitive on field values but both commands are
 case sensitive on field *names*, so `Count` fails in each. The difference
-appears when you change a *value*: `search user=ACHO` matches, `where
-user="ACHO"` does not.
+appears when you change a *value*: `search user=ADMIN` matches, `where
+user="ADMIN"` does not.
 
 **Step 16** — Over **Last 24 hours**, four slices:
 

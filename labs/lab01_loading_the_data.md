@@ -217,21 +217,22 @@ the later labs return product codes instead of product names.
 
     | Sourcetype | Events |
     | ---------- | ------ |
-    | `access_combined` | 23,799 |
-    | `firewall` | 6,000 |
-    | `linux_secure` | 9,000 |
-    | `sales_entries` | 5,000 |
-    | `trailmate_beta` | 4,000 |
-    | `vendor_sales` | 8,000 |
-    | `web_proxy` | 6,000 |
+    | `access_combined` | 28,582 |
+    | `firewall` | 7,200 |
+    | `linux_secure` | 10,800 |
+    | `sales_entries` | 6,571 |
+    | `trailmate_beta` | 4,800 |
+    | `vendor_sales` | 9,600 |
+    | `web_proxy` | 7,200 |
 
     > Your numbers will match these exactly if your instructor generated the
     > data with the default seed. If they differ, that is fine — what matters
     > is that all seven sourcetypes are present and none is zero.
 
 25. Check the timestamps landed in the right place. Every source should have
-    events across roughly the last month, not all bunched at the moment you
-    uploaded them:
+    events across more than a month, not all bunched at the moment you
+    uploaded them. The newest date can be up to a week ahead of today: the
+    sample data is written in advance so that recent time ranges stay filled:
 
     ```
     | metadata type=sourcetypes index=web index=security index=sales
@@ -281,9 +282,9 @@ starts at 1 on the first directory in the path.
 segment on this upload.
 
 **Step 22** — Yes to both, and these are the two checks worth doing properly.
-A missing automatic lookup does not error; it returns rows with an empty
-column, which reads as "no data for that product" rather than "the lookup is
-not applied".
+A missing automatic lookup does not error; `stats count by` a field that does
+not exist returns no rows, which reads as "no purchases" rather than "the
+lookup is not applied".
 
 **Step 26** — Everything time-based, which is most of the course. Every lab
 specifies a time range, so a source stamped at upload time appears for a few

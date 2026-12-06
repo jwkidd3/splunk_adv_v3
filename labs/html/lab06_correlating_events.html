@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 6 — Correlating Events</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+     max-width:880px;margin:0 auto;padding:2em 1.2em;line-height:1.6;color:#222}
+h1{border-bottom:3px solid #1b4f9c;padding-bottom:.3em}
+h2{color:#1b4f9c;margin-top:2em;border-bottom:1px solid #ddd}
+pre{background:#1f2933;color:#f5f7fa;padding:.8em 1em;border-radius:6px;overflow-x:auto}
+code{font-family:Menlo,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:#eef1f5;padding:.1em .3em;border-radius:3px}
+table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.35em .7em;text-align:left}
+blockquote{border-left:4px solid #1b4f9c;background:#f3f7fd;margin:1em 0;padding:.2em 1em}
+details{border:1px solid #ddd;border-radius:6px;padding:.5em 1em}
+summary{cursor:pointer;font-weight:600}
+nav{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="index.html">All labs</a></nav>
+<h1 id="lab-6--correlating-events">Lab 6 — Correlating Events</h1>
+<p><strong>Module 6 · Correlating Events</strong></p>
+<h2 id="task-1--group-store-traffic-into-sessions">Task 1 — Group store
+traffic into sessions</h2>
+<ol type="1">
+<li><p>Over <strong>Last 24 hours</strong>, list store events with the
+fields that matter.</p>
+<pre><code>index=web sourcetype=access_combined
+| table _time, clientip, JSESSIONID, action</code></pre></li>
+<li><p>Keep only events that carry an action.</p>
+<pre><code>index=web sourcetype=access_combined action=*</code></pre></li>
+<li><p>Remove the <code>table</code> command and group the events into
+sessions.</p>
+<pre><code>| transaction JSESSIONID</code></pre></li>
+<li><p>Display the result as a table of <code>JSESSIONID</code>,
+<code>clientip</code> and <code>action</code>.</p></li>
+<li><p>The <code>action</code> column lists each value once,
+alphabetically, rather than in the order they happened. Why?
+______________________</p></li>
+<li><p>Keep only sessions that contain a purchase.</p>
+<pre><code>| search action=purchase</code></pre>
+<blockquote>
+<p>The <code>search</code> must come <em>after</em>
+<code>transaction</code>. Put it before and you remove the view and cart
+events that make up the rest of the session.</p>
+</blockquote></li>
+<li><p>Save as <strong>L6S1</strong>.</p></li>
+</ol>
+<h2 id="task-2--session-length-and-event-count">Task 2 — Session length
+and event count</h2>
+<ol start="8" type="1">
+<li><p>Re-run L6S1 in <strong>Verbose</strong> mode and open the
+<strong>Events</strong> tab. Note the two fields
+<code>transaction</code> added: <code>duration</code> and
+<code>eventcount</code>.</p></li>
+<li><p>Back in <strong>Smart</strong> mode, add them to your table after
+<code>clientip</code>.</p></li>
+<li><p>Convert duration to minutes, to one decimal place.</p>
+<pre><code>| eval durationMinutes = round(duration/60, 1)</code></pre></li>
+<li><p>Keep only sessions longer than a minute, and display
+<code>JSESSIONID</code>, <code>clientip</code>, <code>action</code>,
+<code>durationMinutes</code> and <code>eventcount</code> in that
+order.</p></li>
+<li><p>Save as <strong>L6S2</strong>.</p></li>
+</ol>
+<h2 id="task-3--cart-to-checkout">Task 3 — Cart to checkout</h2>
+<ol start="13" type="1">
+<li><p>Over <strong>Last 24 hours</strong>, group store events by
+<code>clientip</code> this time, and keep only the journeys that begin
+with a cart addition and end with a purchase.</p>
+<pre><code>index=web sourcetype=access_combined
+| transaction clientip
+    startswith=(action=&quot;addtocart&quot;)
+    endswith=(action=&quot;purchase&quot;)
+    maxspan=30m maxpause=10m</code></pre></li>
+<li><p>Table <code>clientip</code>, <code>JSESSIONID</code>,
+<code>product_name</code>, <code>action</code>, <code>duration</code>
+and <code>eventcount</code>.</p></li>
+<li><p>Remove <code>maxspan</code> and <code>maxpause</code> and re-run.
+Does the longest <code>duration</code> change? What could go wrong
+without them? ______________________</p></li>
+<li><p>Save the constrained version as <strong>L6S3</strong>.</p></li>
+</ol>
+<h2 id="task-4--the-same-answer-with-stats">Task 4 — The same answer
+with stats</h2>
+<ol start="17" type="1">
+<li><p>Answer Task 1's question again without
+<code>transaction</code>.</p>
+<pre><code>index=web sourcetype=access_combined action=*
+| stats range(_time) as duration,
+        count as eventcount,
+        values(action) as actions,
+        dc(clientip) as ips
+        by JSESSIONID
+| where isnotnull(mvfind(actions, &quot;purchase&quot;))</code></pre></li>
+<li><p>Compare the two in the Job Inspector. Record both numbers.</p>
+<table>
+<thead>
+<tr>
+<th>Search</th>
+<th>Elapsed</th>
+<th>scanCount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L6S1 (<code>transaction</code>)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Step 17 (<code>stats</code>)</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Which is faster, and by roughly what factor? Is the gap as large
+as you expected? ______________________</p></li>
+<li><p>Name one thing <code>transaction</code> gave you here that
+<code>stats</code> did not.</p>
+<hr /></li>
+</ol>
+<h2 id="the-saved-searches">The saved searches</h2>
+<p>Each report as it stands at the moment you save it, assembled from
+the steps that build it. Useful for checking a student's screen, or for
+picking the lab up in the middle.</p>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>L6S1</strong> — step 7, <strong>Last 24 hours</strong></p>
+<pre><code>index=web sourcetype=access_combined action=*
+| transaction JSESSIONID
+| table JSESSIONID, clientip, action
+| search action=purchase</code></pre>
+<blockquote>
+<p>The <code>search</code> comes after <code>transaction</code>, as step
+6 warns. Before it, you would filter away the view and cart events the
+session is made of.</p>
+</blockquote>
+<p><strong>L6S2</strong> — step 12, <strong>Last 24 hours</strong></p>
+<pre><code>index=web sourcetype=access_combined action=*
+| transaction JSESSIONID
+| search action=purchase
+| eval durationMinutes = round(duration/60, 1)
+| where durationMinutes &gt; 1
+| table JSESSIONID, clientip, action, durationMinutes, eventcount</code></pre>
+<blockquote>
+<p>Step 11's <code>table</code> replaces the one from step 9 rather than
+adding to it: <code>duration</code> only has to survive as far as the
+<code>eval</code>.</p>
+</blockquote>
+<p><strong>L6S3</strong> — step 16, <strong>Last 24 hours</strong></p>
+<pre><code>index=web sourcetype=access_combined
+| transaction clientip
+    startswith=(action=&quot;addtocart&quot;)
+    endswith=(action=&quot;purchase&quot;)
+    maxspan=30m maxpause=10m
+| table clientip, JSESSIONID, product_name, action, duration, eventcount</code></pre>
+<blockquote>
+<p>The constrained version, with <code>maxspan</code> and
+<code>maxpause</code> kept.</p>
+</blockquote>
+</details>
+
+<h2 id="answers">Answers</h2>
+<details>
+<summary>Expand after attempting.</summary>
+
+<p><strong>Step 4</strong> — Over <strong>Last 24 hours</strong>:</p>
+<pre><code>index=web sourcetype=access_combined action=*
+| transaction JSESSIONID
+| table JSESSIONID, clientip, action</code></pre>
+<p><strong>Step 5</strong> — <code>transaction</code> collapses
+multi-valued fields to their distinct values and sorts them. If you need
+the order, keep <code>_time</code> and the raw events, or use
+<code>list()</code> with <code>stats</code>, which preserves input
+order.</p>
+<p><strong>Step 9</strong> —</p>
+<pre><code>index=web sourcetype=access_combined action=*
+| transaction JSESSIONID
+| table JSESSIONID, clientip, duration, eventcount, action
+| search action=purchase</code></pre>
+<p><code>duration</code> and <code>eventcount</code> are added by
+<code>transaction</code> itself, so they are available to
+<code>table</code> without any <code>eval</code>. The two new columns go
+between <code>clientip</code> and <code>action</code>, which is what
+"after <code>clientip</code>" asks for.</p>
+<p><strong>Step 11</strong> —</p>
+<pre><code>index=web sourcetype=access_combined action=*
+| transaction JSESSIONID
+| search action=purchase
+| eval durationMinutes = round(duration/60, 1)
+| where durationMinutes &gt; 1
+| table JSESSIONID, clientip, action, durationMinutes, eventcount</code></pre>
+<p>This <code>table</code> replaces the one from step 9 rather than
+adding to it: you are displaying <code>durationMinutes</code> now, and
+<code>duration</code> only has to survive as far as the
+<code>eval</code>.</p>
+<p><strong>Step 14</strong> —</p>
+<pre><code>index=web sourcetype=access_combined
+| transaction clientip
+    startswith=(action=&quot;addtocart&quot;)
+    endswith=(action=&quot;purchase&quot;)
+    maxspan=30m maxpause=10m
+| table clientip, JSESSIONID, product_name, action, duration, eventcount</code></pre>
+<p><code>product_name</code> arrives from the
+<code>hv_products.csv</code> automatic lookup you built in Lab 1. If the
+column is empty, that lookup is the thing to go and check.</p>
+<p><strong>Step 15</strong> — Over this window it barely changes, if at
+all, because <code>startswith</code> and <code>endswith</code> already
+close each journey and the generated visits are short. In real data, an
+address that added to cart on Monday and purchased on Friday would
+become a single transaction lasting days. The constraints are what
+guarantee a "session" means anything.</p>
+<p><strong>Step 18</strong> — Both return the same sessions, and both
+scan the same events (a few hundred). Measured runs sat within a few
+hundredths of a second of each other.</p>
+<table>
+<thead>
+<tr>
+<th>Search</th>
+<th>Elapsed</th>
+<th>scanCount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L6S1 (<code>transaction</code>)</td>
+<td>under 0.2s</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Step 17 (<code>stats</code>)</td>
+<td>under 0.2s</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<p>So this is not a speed argument, and you should not make one.
+<code>stats</code> wins because it <em>streams</em>: it keeps one
+running row per <code>JSESSIONID</code> and emits as it goes.
+<code>transaction</code> holds every open session in memory at once, and
+when it runs out of room it discards the oldest ones and tells you
+nothing. At this volume both are correct. At production volume only one
+of them is.</p>
+<p><strong>Step 19</strong> — <code>stats</code> usually wins, but only
+by a few hundredths of a second on this dataset. Both scan the same
+events, because both have to read every event before they can group
+anything.</p>
+<p>That modest gap is worth dwelling on, because the usual advice is
+stated far more strongly than the measurement supports at this scale.
+The reason to prefer <code>stats</code> is not the fraction of a second
+it saves on a few hundred events. It is that <code>transaction</code>
+holds every open group in memory and is governed by configured caps on
+group size and count; when it hits them it drops groups
+<strong>silently</strong>, returning an answer that is wrong rather than
+an error. <code>stats</code> streams and has no such ceiling. So the
+argument is about correctness at volume, not speed on a training set —
+and a lab dataset is exactly the wrong place to go looking for the
+difference.</p>
+<p><strong>Step 20</strong> — <code>transaction</code> gave you the
+member events themselves in order, and the
+<code>startswith</code>/<code>endswith</code> framing.
+<code>stats</code> gives you aggregates about each group but not the
+events, and cannot express "begins with X".</p>
+</details>
+
+</body>
+</html>
