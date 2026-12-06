@@ -2,6 +2,8 @@
 
 **Module 18 · Advanced eval and Statistical Commands**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 `stats` collapses events. `eventstats` and `streamstats` keep them and add
 context: the total beside every row, the previous value beside this one. That
 difference unlocks percentages, running totals, moving averages and gap
@@ -52,8 +54,8 @@ detection.
    | eval avg_7d=round(avg_7d,0)
    ```
 
-7. Switch to the **Visualization** tab as a line chart with `revenue` and
-   `avg_7d`. What does the moving average do to the daily noise?
+7. Add `| fields _time, revenue, avg_7d` (otherwise `running_total` flattens
+   the other lines) and switch to the **Visualization** tab as a line chart. What does the moving average do to the daily noise?
    ______________________
 
 8. Flag days that sit far from their own trend.

@@ -2,6 +2,8 @@
 
 **Module 6 · Correlating Events**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 ## Task 1 — Group store traffic into sessions
 
 1. Over **Last 24 hours**, list store events with the fields that matter.

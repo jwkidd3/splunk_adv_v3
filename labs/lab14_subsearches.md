@@ -2,6 +2,8 @@
 
 **Module 15 · Subsearches**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 A subsearch runs first and hands its results to the search around it. That one
 sentence explains both what makes them useful and every way they go wrong.
 
@@ -32,8 +34,9 @@ client list by hand — it changes every day.
    | stats count by clientip
    ```
 
-3. Open **Job → Inspect Job** and read the `search` property near the top.
-   Splunk shows you the search it actually ran.
+3. Open **Job → Inspect Job**, expand **Search job properties** and read
+   `remoteSearch`. Splunk shows you the search it actually ran. (The `search`
+   property just repeats what you typed.)
 
    What has the subsearch been replaced by? ______________________
 
@@ -96,7 +99,7 @@ no successes at all. That is not a filter you can express directly.
     result. Does the number of rows change, and why?
     ______________________
 
-14. Now inspect the job for each version and compare the rewritten `search`
+14. Now inspect the job for each version and compare the `remoteSearch`
     property. Both emit `field=value` pairs here; `return` can also emit bare
     values. When would that matter? ______________________
 

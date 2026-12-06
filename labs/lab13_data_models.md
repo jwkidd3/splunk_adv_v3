@@ -2,6 +2,8 @@
 
 **Module 13 · Creating Data Models**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 **Scenario:** the VP of Sales wants to answer her own questions about store
 activity and has no intention of learning SPL.
 

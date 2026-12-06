@@ -24,6 +24,8 @@ nav{font-size:.9em}
 <h1 id="lab-8--creating-and-managing-fields">Lab 8 — Creating and
 Managing Fields</h1>
 <p><strong>Module 8 · Creating and Managing Fields</strong></p>
+<p><strong>App: <code>splunk_adv</code>.</strong> Run every search and
+create every object in this app.</p>
 <p>Two extraction methods against two different log shapes.</p>
 <h2 id="task-1--regular-expression-extraction">Task 1 — Regular
 expression extraction</h2>
@@ -38,7 +40,12 @@ mentioning a port.</p>
 Actions &gt; Extract Fields</strong>.</p></li>
 <li><p>Choose <strong>Regular Expression</strong> and click
 <strong>Next</strong>.</p></li>
-<li><p>Highlight the IP address in the sample. Name the field
+<li><p>The IP address and port are boxed already: the sourcetype
+extracts them as <code>src_ip</code> and <code>src_port</code>, and you
+cannot highlight over an existing extraction. Click <strong>Existing
+fields</strong>, clear the <strong>Highlighted</strong> box for
+<code>src_ip</code> and <code>src_port</code>, and close the panel.</p>
+<p>Now highlight the IP address in the sample. Name the field
 <code>src</code> and click <strong>Add Extraction</strong>.</p></li>
 <li><p>Scroll to the Preview and check the values. Then highlight the
 port number, name it <code>port</code>, add that extraction too, and
@@ -126,9 +133,10 @@ Expression</strong> extraction on the trailing segment, pulling out:</p>
 </ul></li>
 <li><p>Before validating, click <strong>Non-Matches</strong>. Any events
 shown here are excluded by your regex.</p></li>
-<li><p>Hover an excluded event and click <strong>+ Add sample
-event</strong>. Highlight the values, assign them to the existing field
-names, and add the extractions.</p></li>
+<li><p>If Non-Matches is empty, go to step 21. Otherwise hover an
+excluded event and click <strong>+ Add sample event</strong>. Highlight
+the values, assign them to the existing field names, and add the
+extractions.</p></li>
 <li><p>Repeat until Non-Matches is empty or the remainder is genuinely
 irrelevant.</p></li>
 <li><p>Click <strong>Next</strong>, validate, <strong>Next</strong>,
@@ -147,8 +155,10 @@ find your three extractions.</p></li>
 <li><p>Open <strong>Settings → Fields → Field transformations</strong>.
 What is stored here that is not in the extraction itself?
 ______________________</p></li>
-<li><p>Set permissions on the beta extractions so the whole app can use
-them.</p></li>
+<li><p>Set permissions on the two beta extractions, and on the
+<code>REPORT-trailmate_columns</code> transformation, so the whole app
+can use them: <strong>Permissions → This app only</strong>,
+<strong>Read</strong> for <strong>Everyone</strong>.</p></li>
 </ol>
 <h2 id="answers">Answers</h2>
 <details>
@@ -168,10 +178,11 @@ mix structures like this constantly.</p>
 extraction built from one event that silently covers a fraction of the
 data. The search returns results, so nothing looks broken — the numbers
 are just quietly incomplete.</p>
-<p><strong>Step 25</strong> — The regular expression itself, as a
-reusable transform. The extraction binds a transform to a sourcetype;
-the transform holds the pattern. That separation lets one pattern serve
-several sourcetypes.</p>
+<p><strong>Step 25</strong> — The parsing rule itself. For
+<code>trailmate_columns</code> that is the delimiter and the list of
+field names; the extraction only binds that transform to the sourcetype,
+so one rule can serve several sourcetypes. Your two regular-expression
+extractions keep their pattern inline and have no transformation.</p>
 </details>
 
 </body>

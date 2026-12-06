@@ -23,6 +23,8 @@ nav{font-size:.9em}
 <nav><a href="index.html">All labs</a></nav>
 <h1 id="lab-14--subsearches">Lab 14 — Subsearches</h1>
 <p><strong>Module 15 · Subsearches</strong></p>
+<p><strong>App: <code>splunk_adv</code>.</strong> Run every search and
+create every object in this app.</p>
 <p>A subsearch runs first and hands its results to the search around it.
 That one sentence explains both what makes them useful and every way
 they go wrong.</p>
@@ -46,9 +48,10 @@ the inner search carries its own <code>search</code> keyword.</p>
      | fields clientip
      | dedup clientip]
 | stats count by clientip</code></pre></li>
-<li><p>Open <strong>Job → Inspect Job</strong> and read the
-<code>search</code> property near the top. Splunk shows you the search
-it actually ran.</p>
+<li><p>Open <strong>Job → Inspect Job</strong>, expand <strong>Search
+job properties</strong> and read <code>remoteSearch</code>. Splunk shows
+you the search it actually ran. (The <code>search</code> property just
+repeats what you typed.)</p>
 <p>What has the subsearch been replaced by?
 ______________________</p></li>
 <li><p>That is the whole mechanism: the subsearch runs, its results are
@@ -97,10 +100,10 @@ subsearch emits.</p>
 <code>fields productId</code> and compare the result. Does the number of
 rows change, and why?</p>
 <hr /></li>
-<li><p>Now inspect the job for each version and compare the rewritten
-<code>search</code> property. Both emit <code>field=value</code> pairs
-here; <code>return</code> can also emit bare values. When would that
-matter? ______________________</p></li>
+<li><p>Now inspect the job for each version and compare the
+<code>remoteSearch</code> property. Both emit <code>field=value</code>
+pairs here; <code>return</code> can also emit bare values. When would
+that matter? ______________________</p></li>
 <li><p>Save as <strong>L14S3</strong>.</p></li>
 </ol>
 <h2 id="task-4--the-limits-and-why-they-bite-quietly">Task 4 — The

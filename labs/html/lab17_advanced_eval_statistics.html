@@ -25,6 +25,8 @@ nav{font-size:.9em}
 Statistics</h1>
 <p><strong>Module 18 · Advanced eval and Statistical
 Commands</strong></p>
+<p><strong>App: <code>splunk_adv</code>.</strong> Run every search and
+create every object in this app.</p>
 <p><code>stats</code> collapses events. <code>eventstats</code> and
 <code>streamstats</code> keep them and add context: the total beside
 every row, the previous value beside this one. That difference unlocks
@@ -65,8 +67,9 @@ id="task-2--running-totals-and-moving-averages-with-streamstats">Task 2
 | streamstats sum(revenue) as running_total
 | streamstats window=7 avg(revenue) as avg_7d
 | eval avg_7d=round(avg_7d,0)</code></pre></li>
-<li><p>Switch to the <strong>Visualization</strong> tab as a line chart
-with <code>revenue</code> and <code>avg_7d</code>. What does the moving
+<li><p>Add <code>| fields _time, revenue, avg_7d</code> (otherwise
+<code>running_total</code> flattens the other lines) and switch to the
+<strong>Visualization</strong> tab as a line chart. What does the moving
 average do to the daily noise?</p>
 <hr /></li>
 <li><p>Flag days that sit far from their own trend.</p>

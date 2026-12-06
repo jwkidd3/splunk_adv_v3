@@ -2,6 +2,8 @@
 
 **Module 10 · Creating Tags and Event Types**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 ## Task 1 — Tag the privileged accounts
 
 **Scenario:** security wants to watch failed logins against any variation of

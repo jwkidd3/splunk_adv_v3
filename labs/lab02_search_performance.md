@@ -2,6 +2,8 @@
 
 **Module 2 · Beyond Search Fundamentals**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 By the end you can explain why one search is slower than another, using
 evidence from the Job Inspector rather than intuition.
 

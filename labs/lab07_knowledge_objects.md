@@ -2,6 +2,8 @@
 
 **Module 7 · Introduction to Knowledge Objects**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 No new SPL. This lab is about the machinery every later lab depends on.
 
 ## Questions first
@@ -36,13 +38,13 @@ Answer before you start.
    > Older material calls this "Settings → Knowledge". There is no menu item
    > with that name — it is the column heading above the group of links.
 
-6. Click **All configurations**. Set **App context** to *splunk_adv*,
-   then to *All*.
+6. Click **All configurations**. Set **App** to *splunk_adv* and
+   **Configuration source** to *Created in the App*. Then set **App** to *All*.
 
    Objects in the class app ________  In all apps ________
 
 7. Set **Owner** to your own user name. These are the reports you saved in
-   Labs 2 through 5.
+   Labs 3 through 6, along with your Lab 1 lookups.
 
 ## Task 2 — Naming conventions
 
@@ -65,27 +67,33 @@ Answer before you start.
 
 ## Task 3 — Permissions
 
-12. Find `OPS_Report_WebServerErrors` and click **Permissions**.
+12. Find `OPS_Report_WebServerErrors` and click **Edit → Edit Permissions**.
 
 13. Note that **Display For** is **Owner** — the default for everything new.
 
-14. Change it to **App**. The roles table activates.
+14. Change it to **App**. A roles table appears.
 
-    Roles with read ______________  Roles with write ______________
+    Roles with read before you tick anything ______________
 
-15. Try to click **All Apps**. What happens, and why? ______________________
+    Tick **Read** for **Everyone**. Leave **Write** unticked.
+
+15. Look at **All apps**. You can click it because you are signed in as
+    `admin`. What would a user with only the **power** role see, and why?
+    ______________________
 
 16. Save.
 
 ## Task 4 — Why permissions matter in practice
 
-17. In **All configurations**, set Owner and App context to *All*, and filter
-    on `products`.
+17. In **All configurations**, set **Owner** to *Any*, **App** to *All* and
+    **Configuration source** to *Visible in the App*, and filter on `products`.
 
-    You should find the lookup table file, the lookup definition, and the
-    automatic lookup bound to `access_combined`.
+    You should find the lookup definition and the automatic lookup bound to
+    `access_combined`. (The CSV file itself is listed separately, under
+    **Settings → Lookups → Lookup table files**.)
 
-18. Open **Permissions** on the automatic lookup.
+18. Open the row's **⋮** menu on that automatic lookup and choose
+    **Permissions**.
 
     Shared to the app, or globally? ______________________
 
@@ -145,11 +153,11 @@ and what it covers, and one filter on `OPS_` collects the whole group.
 `L7S1` is findable only by somebody who already knows it exists, which is
 exactly the person who does not need to search for it.
 
-**Step 14** — Every listed role gains read. Write stays with admin and the
-owner until granted explicitly.
+**Step 14** — None: every box starts unticked, so until you tick **Read** the
+report is shared to the app but granted to no role. The owner keeps access.
 
-**Step 15** — The button is greyed out for the power role. If yours is not,
-you are logged in as admin.
+**Step 15** — **All apps** is unavailable to the power role. Only admin can
+promote an object to global scope.
 
 **Step 18** — Shared to the app — **This app only**, which is what Lab 1 step 21 had you
 set. Not global.

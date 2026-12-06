@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Offline stand-in for the external whois service used by Lab 11.
+"""Offline stand-in for the external whois service used by Lab 12.
 
-Lab 11 builds workflow actions that hand a src_ip to an outside web service.
+Lab 12 builds workflow actions that hand a src_ip to an outside web service.
 That needs the internet, so in an air-gapped classroom the lab cannot be
 completed as written. This serves the same shapes locally:
 
@@ -112,7 +112,7 @@ class Handler(BaseHTTPRequestHandler):
         query = parse_qs(parsed.query)
 
         if parsed.path.rstrip("/") in ("", "/whois") and not query:
-            self._send(200, "Classroom IP lookup", "Offline stand-in for Lab 11.", rows([
+            self._send(200, "Classroom IP lookup", "Offline stand-in for Lab 12.", rows([
                 ("Whois (GET)", "/whois?ip=ADDRESS"),
                 ("Report (POST)", "/report  — any form fields"),
             ]))

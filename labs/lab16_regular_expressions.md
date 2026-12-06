@@ -2,6 +2,8 @@
 
 **Module 17 · Regular Expressions and Field Extraction in SPL**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 Some data never gets a field extraction: the raw text carries the answer and
 nobody has written the pattern. `rex` lets you write it inline, test it
 immediately, and decide afterwards whether it deserves to become a knowledge

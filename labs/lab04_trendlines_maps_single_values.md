@@ -2,6 +2,8 @@
 
 **Module 4 · Advanced Visualizations**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 Five visualizations, five saved reports: L4S1 through L4S5.
 
 ## Task 1 — Failed logins with a trendline
@@ -43,16 +45,17 @@ Five visualizations, five saved reports: L4S1 through L4S5.
    > `categoryId` arrives from the `hv_products.csv` lookup, so the value is case
    > sensitive. Type `TENTS` in uppercase.
 
-8. Change the visualization to **Single Value** and set:
+8. Change the visualization to **Single Value**, open **Format**, and set (the
+   first three are under **General**, the rest under **Color**):
 
    | Option | Value |
    | ------ | ----- |
    | Caption | `Tent Sales – Previous Day` |
    | Show trend indicator | Yes |
    | Show sparkline | Yes |
-   | Use colours | Yes |
-   | Colour by | Trend |
-   | Colour mode | Background |
+   | Use Colors | Yes |
+   | Color by | Trend |
+   | Color Mode | the filled (background) swatch |
 
 9. Save as **L4S2**.
 

@@ -24,6 +24,8 @@ nav{font-size:.9em}
 <h1 id="lab-12--creating-and-using-workflow-actions">Lab 12 — Creating
 and Using Workflow Actions</h1>
 <p><strong>Module 12 · Creating and Using Workflow Actions</strong></p>
+<p><strong>App: <code>splunk_adv</code>.</strong> Run every search and
+create every object in this app.</p>
 <p><strong>Scenario:</strong> analysts are tracking repeated login
 attempts from outside addresses and need to act on an address without
 leaving the event.</p>
@@ -189,7 +191,8 @@ action?</p>
 the new action from an event.</p></li>
 <li><p>The page echoes what it received. Confirm the first three carry
 values from the event and <code>reported_by</code> is the literal
-string.</p></li>
+string. (A fifth field, <code>splunk_form_key</code>, is added by Splunk
+itself; ignore it.)</p></li>
 <li><p>Would any of the four come back empty on an event with no
 <code>user</code> field? Run the step 4 search with
 <code>| stats count, count(user)</code> to see whether this data has

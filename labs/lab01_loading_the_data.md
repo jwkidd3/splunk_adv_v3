@@ -2,6 +2,8 @@
 
 **Module 1 · Course Introduction**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 Every other lab in this course searches the data you are about to load. Get
 this one right and the rest work; get an index or a sourcetype name wrong and
 you will spend Lab 2 debugging a typo.

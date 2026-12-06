@@ -24,6 +24,8 @@ nav{font-size:.9em}
 <h1 id="lab-7--working-with-knowledge-objects">Lab 7 — Working with
 Knowledge Objects</h1>
 <p><strong>Module 7 · Introduction to Knowledge Objects</strong></p>
+<p><strong>App: <code>splunk_adv</code>.</strong> Run every search and
+create every object in this app.</p>
 <p>No new SPL. This lab is about the machinery every later lab depends
 on.</p>
 <h2 id="questions-first">Questions first</h2>
@@ -88,11 +90,14 @@ app.</p></li>
 item with that name — it is the column heading above the group of
 links.</p>
 </blockquote></li>
-<li><p>Click <strong>All configurations</strong>. Set <strong>App
-context</strong> to <em>splunk_adv</em>, then to <em>All</em>.</p>
+<li><p>Click <strong>All configurations</strong>. Set
+<strong>App</strong> to <em>splunk_adv</em> and <strong>Configuration
+source</strong> to <em>Created in the App</em>. Then set
+<strong>App</strong> to <em>All</em>.</p>
 <p>Objects in the class app ________ In all apps ________</p></li>
 <li><p>Set <strong>Owner</strong> to your own user name. These are the
-reports you saved in Labs 2 through 5.</p></li>
+reports you saved in Labs 3 through 6, along with your Lab 1
+lookups.</p></li>
 </ol>
 <h2 id="task-2--naming-conventions">Task 2 — Naming conventions</h2>
 <ol start="8" type="1">
@@ -115,24 +120,32 @@ findable?</p>
 <h2 id="task-3--permissions">Task 3 — Permissions</h2>
 <ol start="12" type="1">
 <li><p>Find <code>OPS_Report_WebServerErrors</code> and click
-<strong>Permissions</strong>.</p></li>
+<strong>Edit → Edit Permissions</strong>.</p></li>
 <li><p>Note that <strong>Display For</strong> is <strong>Owner</strong>
 — the default for everything new.</p></li>
-<li><p>Change it to <strong>App</strong>. The roles table activates.</p>
-<p>Roles with read ______________ Roles with write
-______________</p></li>
-<li><p>Try to click <strong>All Apps</strong>. What happens, and why?
-______________________</p></li>
+<li><p>Change it to <strong>App</strong>. A roles table appears.</p>
+<p>Roles with read before you tick anything ______________</p>
+<p>Tick <strong>Read</strong> for <strong>Everyone</strong>. Leave
+<strong>Write</strong> unticked.</p></li>
+<li><p>Look at <strong>All apps</strong>. You can click it because you
+are signed in as <code>admin</code>. What would a user with only the
+<strong>power</strong> role see, and why?</p>
+<hr /></li>
 <li><p>Save.</p></li>
 </ol>
 <h2 id="task-4--why-permissions-matter-in-practice">Task 4 — Why
 permissions matter in practice</h2>
 <ol start="17" type="1">
-<li><p>In <strong>All configurations</strong>, set Owner and App context
-to <em>All</em>, and filter on <code>products</code>.</p>
-<p>You should find the lookup table file, the lookup definition, and the
-automatic lookup bound to <code>access_combined</code>.</p></li>
-<li><p>Open <strong>Permissions</strong> on the automatic lookup.</p>
+<li><p>In <strong>All configurations</strong>, set
+<strong>Owner</strong> to <em>Any</em>, <strong>App</strong> to
+<em>All</em> and <strong>Configuration source</strong> to <em>Visible in
+the App</em>, and filter on <code>products</code>.</p>
+<p>You should find the lookup definition and the automatic lookup bound
+to <code>access_combined</code>. (The CSV file itself is listed
+separately, under <strong>Settings → Lookups → Lookup table
+files</strong>.)</p></li>
+<li><p>Open the row's <strong>⋮</strong> menu on that automatic lookup
+and choose <strong>Permissions</strong>.</p>
 <p>Shared to the app, or globally? ______________________</p></li>
 <li><p>Suppose it had been left Private. Run this and predict what a
 <em>different</em> user would see:</p>
@@ -181,10 +194,11 @@ what it covers, and one filter on <code>OPS_</code> collects the whole
 group. <code>L7S1</code> is findable only by somebody who already knows
 it exists, which is exactly the person who does not need to search for
 it.</p>
-<p><strong>Step 14</strong> — Every listed role gains read. Write stays
-with admin and the owner until granted explicitly.</p>
-<p><strong>Step 15</strong> — The button is greyed out for the power
-role. If yours is not, you are logged in as admin.</p>
+<p><strong>Step 14</strong> — None: every box starts unticked, so until
+you tick <strong>Read</strong> the report is shared to the app but
+granted to no role. The owner keeps access.</p>
+<p><strong>Step 15</strong> — <strong>All apps</strong> is unavailable
+to the power role. Only admin can promote an object to global scope.</p>
 <p><strong>Step 18</strong> — Shared to the app — <strong>This app
 only</strong>, which is what Lab 1 step 21 had you set. Not global.</p>
 <p>App scope is enough here because everything that depends on it lives

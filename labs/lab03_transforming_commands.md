@@ -2,6 +2,8 @@
 
 **Module 3 · Commands for Visualizations**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 You will build three visualizations and collect them on a dashboard that later
 labs reuse.
 
@@ -45,15 +47,17 @@ labs reuse.
 
 6. Save as a report named **L3S1**.
 
-7. From the confirmation screen click **Add to Dashboard**, and create a new
-   dashboard:
+7. From the confirmation screen click **Add to Dashboard → New Dashboard**:
 
    | Field | Value |
    | ----- | ----- |
-   | Dashboard | New |
-   | Title | `IT Ops` |
-   | Panel title | `Accepted vs Failed by Source` |
-   | Powered by | Report |
+   | Dashboard Title | `IT Ops` |
+   | Dashboard type | **Classic Dashboards** |
+   | Panel Title | `Accepted vs Failed by Source` |
+
+   Under **Advanced Panel Settings**, leave **Panel Powered By** on *Report*.
+   Click **Save to Dashboard**. Choose Classic, not Dashboard Studio: the
+   editing steps in this lab are the Classic ones.
 
 8. View the dashboard, click **Edit**, open the panel's **More actions** menu,
    choose **Edit Drilldown**, and set *On click* to **Link to search**. Apply
@@ -107,10 +111,10 @@ VendorID ranges carry meaning:
 
 19. Change the visualization to **Line Chart** and save as **L3S3**.
 
-20. Add it to the `IT Ops` dashboard in a panel named
-    `Internet Usage - Last 24 Hours`. Close the confirmation without viewing.
+20. Add it to the `IT Ops` dashboard (**Add to Dashboard
+    → Existing Dashboard**) in a panel named `Internet Usage - Last 24 Hours`. Close the confirmation without viewing.
 
-21. Open the **Trellis** tab, tick **Use Trellis Layout**, and set Scale to
+21. Open the **Trellis** menu (next to **Format**), tick **Use Trellis Layout**, and set Scale to
     **Independent**.
 
 22. Save as **L3S4** and add it to `IT Ops` as `Internet Usage by Category`.
@@ -121,7 +125,7 @@ VendorID ranges carry meaning:
 24. Edit the dashboard, arrange the panels sensibly, and save.
 
 > Formatting choices persist between searches. If your next chart appears
-> trellised for no reason, that is why — turn it off in the Trellis tab.
+> trellised for no reason, that is why — turn it off in the Trellis menu.
 
 ## The saved searches
 

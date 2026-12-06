@@ -2,6 +2,8 @@
 
 **Module 12 · Creating and Using Workflow Actions**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 **Scenario:** analysts are tracking repeated login attempts from outside
 addresses and need to act on an address without leaving the event.
 
@@ -91,7 +93,8 @@ abuse-reporting system rather than copying it by hand.
     action from an event.
 
 11. The page echoes what it received. Confirm the first three carry values
-    from the event and `reported_by` is the literal string.
+    from the event and `reported_by` is the literal string. (A fifth field,
+    `splunk_form_key`, is added by Splunk itself; ignore it.)
 
 12. Would any of the four come back empty on an event with no `user` field?
     Run the step 4 search with `| stats count, count(user)` to see whether

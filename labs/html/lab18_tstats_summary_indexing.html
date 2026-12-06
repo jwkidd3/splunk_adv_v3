@@ -24,6 +24,8 @@ nav{font-size:.9em}
 <h1 id="lab-18--tstats-accelerated-data-models-and-summary-indexing">Lab
 18 — tstats, Accelerated Data Models and Summary Indexing</h1>
 <p><strong>Module 19 · Accelerating Searches</strong></p>
+<p><strong>App: <code>splunk_adv</code>.</strong> Run every search and
+create every object in this app.</p>
 <p>A search that scans five thousand events does not need help. The same
 search over fifty million does. This lab makes the same question cheaper
 three ways: read only indexed fields, read a pre-built summary of a data
@@ -73,8 +75,10 @@ Job</strong> and note the duration.</p>
 Acceleration</strong>.</p></li>
 <li><p>Tick <strong>Accelerate</strong>, set <strong>Summary
 Range</strong> to <strong>7 Days</strong>, and save.</p></li>
-<li><p>Open the model's row and watch <strong>Acceleration</strong>
-status until it reports complete. Until it does, the next search returns
+<li><p>Open the model's row (the <strong>&gt;</strong> at the left) and
+watch the <strong>Acceleration</strong> status, clicking
+<strong>Update</strong> to refresh it, until it reports 100% complete.
+This can take about ten minutes. Until it does, the next search returns
 partial results.</p></li>
 <li><p>Run both forms, over <strong>Last 7 days</strong>.</p>
 <pre><code>| tstats summariesonly=true count from datamodel=Harborview_Web by Web.action</code></pre>
@@ -112,14 +116,24 @@ revenue, and why? ______________________</p></li>
 <li><p>Remove the duplicate rows.</p>
 <pre><code>index=summary source=hv_daily_revenue
 | delete</code></pre>
-<p><code>delete</code> needs the <code>can_delete</code> role. If it
-reports insufficient privileges, ask your instructor. This is also why a
-production summary search writes only the <strong>previous</strong>
+<p><code>delete</code> needs the <code>can_delete</code> role, which
+even <code>admin</code> does not have by default. If it reports
+insufficient privileges, go to <strong>Settings → Users</strong>, click
+your user name, and under <strong>Assign roles</strong> tick
+<code>can_delete</code> and move it to <strong>Selected item(s)</strong>
+with the <strong>&gt;</strong> arrow. Tick the acknowledgement box
+beside <strong>Save</strong>, click <strong>Save</strong>, then run the
+search again. On a shared server, ask your instructor. This is also why
+a production summary search writes only the <strong>previous</strong>
 period, on a schedule, once.</p></li>
-<li><p>Save step 17 as a report named <strong>L18S4</strong>, and from
-<strong>Edit → Edit Schedule</strong> schedule it daily. Change its time
-range to <strong>Yesterday</strong> first, so each run adds one
-day.</p></li>
+<li><p>Save step 17 as a report named <strong>L18S4</strong>. Open the
+<strong>Reports</strong> page and, on the <strong>L18S4</strong> row,
+choose <strong>Edit → Edit schedule</strong>. Tick <strong>Schedule
+report</strong>, set <strong>Schedule Run</strong> to <strong>Every
+day</strong> and <strong>Time range</strong> to
+<strong>Yesterday</strong>, so each run adds one day, then save.
+(Opening the report itself only brings up a security warning about
+<code>collect</code>.)</p></li>
 </ol>
 <h2 id="the-saved-searches">The saved searches</h2>
 <details>

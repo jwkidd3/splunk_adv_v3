@@ -2,6 +2,8 @@
 
 **Module 8 · Creating and Managing Fields**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 Two extraction methods against two different log shapes.
 
 ## Task 1 — Regular expression extraction
@@ -20,7 +22,12 @@ address and port are buried in the message text.
 
 3. Choose **Regular Expression** and click **Next**.
 
-4. Highlight the IP address in the sample. Name the field `src` and click
+4. The IP address and port are boxed already: the sourcetype extracts them as
+   `src_ip` and `src_port`, and you cannot highlight over an existing
+   extraction. Click **Existing fields**, clear the **Highlighted** box for
+   `src_ip` and `src_port`, and close the panel.
+
+   Now highlight the IP address in the sample. Name the field `src` and click
    **Add Extraction**.
 
 5. Scroll to the Preview and check the values. Then highlight the port number,
@@ -98,7 +105,8 @@ headers and nothing is extracted automatically.
 18. Before validating, click **Non-Matches**. Any events shown here are
     excluded by your regex.
 
-19. Hover an excluded event and click **+ Add sample event**. Highlight the
+19. If Non-Matches is empty, go to step 21. Otherwise hover an excluded event
+    and click **+ Add sample event**. Highlight the
     values, assign them to the existing field names, and add the extractions.
 
 20. Repeat until Non-Matches is empty or the remainder is genuinely irrelevant.
@@ -123,7 +131,9 @@ headers and nothing is extracted automatically.
 25. Open **Settings → Fields → Field transformations**. What is stored here
     that is not in the extraction itself? ______________________
 
-26. Set permissions on the beta extractions so the whole app can use them.
+26. Set permissions on the two beta extractions, and on the
+    `REPORT-trailmate_columns` transformation, so the whole app can use them:
+    **Permissions → This app only**, **Read** for **Everyone**.
 
 ## Answers
 
@@ -144,8 +154,10 @@ inside one of them. Real log formats mix structures like this constantly.
 event that silently covers a fraction of the data. The search returns results,
 so nothing looks broken — the numbers are just quietly incomplete.
 
-**Step 25** — The regular expression itself, as a reusable transform. The
-extraction binds a transform to a sourcetype; the transform holds the pattern.
-That separation lets one pattern serve several sourcetypes.
+**Step 25** — The parsing rule itself. For `trailmate_columns` that is the
+delimiter and the list of field names; the extraction only binds that
+transform to the sourcetype, so one rule can serve several sourcetypes. Your
+two regular-expression extractions keep their pattern inline and have no
+transformation.
 
 </details>

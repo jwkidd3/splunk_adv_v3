@@ -2,6 +2,8 @@
 
 **Module 9 · Creating Field Aliases and Calculated Fields**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 ## Task 1 — Normalize three username fields
 
 **Scenario:** IT Ops reports on employee access, but every source calls the

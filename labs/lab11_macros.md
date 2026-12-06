@@ -2,6 +2,8 @@
 
 **Module 11 · Creating and Using Macros**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 **Scenario:** the VP of Sales wants ad-hoc totals for European retail sales,
 converted into local currency, without learning SPL.
 

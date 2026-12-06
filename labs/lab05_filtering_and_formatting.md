@@ -2,6 +2,8 @@
 
 **Module 5 · Filtering and Formatting Data**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 ## Task 1 — Daily traffic volume in megabytes
 
 1. Over **Last 7 days**, search the online store and total the bytes per day.

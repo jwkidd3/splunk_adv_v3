@@ -2,6 +2,8 @@
 
 **Module 19 · Accelerating Searches**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 A search that scans five thousand events does not need help. The same search
 over fifty million does. This lab makes the same question cheaper three ways:
 read only indexed fields, read a pre-built summary of a data model, and read a
@@ -74,8 +76,9 @@ summary you wrote yourself.
 
 11. Tick **Accelerate**, set **Summary Range** to **7 Days**, and save.
 
-12. Open the model's row and watch **Acceleration** status until it reports
-    complete. Until it does, the next search returns partial results.
+12. Open the model's row (the **>** at the left) and watch the
+    **Acceleration** status, clicking **Update** to refresh it, until it reports
+    100% complete. This can take about ten minutes. Until it does, the next search returns partial results.
 
 13. Run both forms, over **Last 7 days**.
 
@@ -137,13 +140,19 @@ run reads every sales event. Compute it once and store the result.
     | delete
     ```
 
-    `delete` needs the `can_delete` role. If it reports insufficient privileges,
-    ask your instructor. This is also why a production summary search writes only the
+    `delete` needs the `can_delete` role, which even `admin` does not have by
+    default. If it reports insufficient privileges, go to **Settings → Users**,
+    click your user name, and under **Assign roles** tick `can_delete` and move
+    it to **Selected item(s)** with the **>** arrow. Tick the acknowledgement box
+    beside **Save**, click **Save**, then run the search again. On a shared
+    server, ask your instructor. This is also why a production summary search writes only the
     **previous** period, on a schedule, once.
 
-22. Save step 17 as a report named **L18S4**, and from **Edit → Edit Schedule**
-    schedule it daily. Change its time range to **Yesterday** first, so each
-    run adds one day.
+22. Save step 17 as a report named **L18S4**. Open the **Reports** page and, on
+    the **L18S4** row, choose **Edit → Edit schedule**. Tick **Schedule report**,
+    set **Schedule Run** to **Every day** and **Time range** to **Yesterday**, so
+    each run adds one day, then save. (Opening the report itself only brings up a
+    security warning about `collect`.)
 
 ## The saved searches
 

@@ -2,6 +2,8 @@
 
 **Module 16 · Combining Datasets**
 
+**App: `splunk_adv`.** Run every search and create every object in this app.
+
 Four ways to bring two sources together — `join`, `append`, `union` and the
 one you should usually reach for instead.
 

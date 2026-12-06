@@ -24,6 +24,8 @@ nav{font-size:.9em}
 <h1 id="lab-3--transforming-commands-and-charts">Lab 3 — Transforming
 Commands and Charts</h1>
 <p><strong>Module 3 · Commands for Visualizations</strong></p>
+<p><strong>App: <code>splunk_adv</code>.</strong> Run every search and
+create every object in this app.</p>
 <p>You will build three visualizations and collect them on a dashboard
 that later labs reuse.</p>
 <h2 id="task-1--authentication-outcomes-by-source-address">Task 1 —
@@ -58,8 +60,8 @@ you would expect.</p>
 <li><p>Click <strong>Format</strong>, and under General set
 <strong>Stack Mode</strong> to <em>Stacked</em>.</p></li>
 <li><p>Save as a report named <strong>L3S1</strong>.</p></li>
-<li><p>From the confirmation screen click <strong>Add to
-Dashboard</strong>, and create a new dashboard:</p>
+<li><p>From the confirmation screen click <strong>Add to Dashboard → New
+Dashboard</strong>:</p>
 <table>
 <thead>
 <tr>
@@ -69,23 +71,23 @@ Dashboard</strong>, and create a new dashboard:</p>
 </thead>
 <tbody>
 <tr>
-<td>Dashboard</td>
-<td>New</td>
-</tr>
-<tr>
-<td>Title</td>
+<td>Dashboard Title</td>
 <td><code>IT Ops</code></td>
 </tr>
 <tr>
-<td>Panel title</td>
-<td><code>Accepted vs Failed by Source</code></td>
+<td>Dashboard type</td>
+<td><strong>Classic Dashboards</strong></td>
 </tr>
 <tr>
-<td>Powered by</td>
-<td>Report</td>
+<td>Panel Title</td>
+<td><code>Accepted vs Failed by Source</code></td>
 </tr>
 </tbody>
-</table></li>
+</table>
+<p>Under <strong>Advanced Panel Settings</strong>, leave <strong>Panel
+Powered By</strong> on <em>Report</em>. Click <strong>Save to
+Dashboard</strong>. Choose Classic, not Dashboard Studio: the editing
+steps in this lab are the Classic ones.</p></li>
 <li><p>View the dashboard, click <strong>Edit</strong>, open the panel's
 <strong>More actions</strong> menu, choose <strong>Edit
 Drilldown</strong>, and set <em>On click</em> to <strong>Link to
@@ -161,11 +163,13 @@ category.</p>
 | timechart count by usage</code></pre></li>
 <li><p>Change the visualization to <strong>Line Chart</strong> and save
 as <strong>L3S3</strong>.</p></li>
-<li><p>Add it to the <code>IT Ops</code> dashboard in a panel named
+<li><p>Add it to the <code>IT Ops</code> dashboard (<strong>Add to
+Dashboard → Existing Dashboard</strong>) in a panel named
 <code>Internet Usage - Last 24 Hours</code>. Close the confirmation
 without viewing.</p></li>
-<li><p>Open the <strong>Trellis</strong> tab, tick <strong>Use Trellis
-Layout</strong>, and set Scale to <strong>Independent</strong>.</p></li>
+<li><p>Open the <strong>Trellis</strong> menu (next to
+<strong>Format</strong>), tick <strong>Use Trellis Layout</strong>, and
+set Scale to <strong>Independent</strong>.</p></li>
 <li><p>Save as <strong>L3S4</strong> and add it to <code>IT Ops</code>
 as <code>Internet Usage by Category</code>.</p></li>
 <li><p>Compare the two panels. What does Independent scaling reveal that
@@ -176,7 +180,7 @@ save.</p></li>
 <blockquote>
 <p>Formatting choices persist between searches. If your next chart
 appears trellised for no reason, that is why — turn it off in the
-Trellis tab.</p>
+Trellis menu.</p>
 </blockquote>
 <h2 id="the-saved-searches">The saved searches</h2>
 <p>Each report as it stands at the moment you save it, assembled from
