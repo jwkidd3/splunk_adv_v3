@@ -1,0 +1,5 @@
+*.sh   text eol=lf
+*.bat  text eol=crlf
+# Never convert the course data or Splunk config.
+data/** -text
+conf/** text eol=lf

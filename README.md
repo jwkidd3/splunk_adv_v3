@@ -79,6 +79,8 @@ bash scripts/start-splunk.sh
 tools/load_data.sh
 ```
 
+On Windows use `scripts\start-splunk.bat` and `tools\load_data.bat`. To load all data for a student (does Lab 1 for them): `scripts/load-data.sh` or `scripts\load-data.bat`. No Python is needed to load.
+
 `load_data.sh` installs the class app (sourcetypes, extractions, data models) and restarts Splunk. Students create indexes and load data in Lab 1 (`--with-data` skips that for validation).
 
 Also:
