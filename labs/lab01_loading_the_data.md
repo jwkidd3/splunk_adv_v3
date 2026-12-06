@@ -24,7 +24,9 @@ you will spend Lab 2 debugging a typo.
 ## Task 1 — Create the indexes
 
 1. Log in to Splunk at <http://localhost:8000> and switch to the
-   **CLASS: Intermediate** app.
+   **CLASS: Intermediate** app. Close the usage-data notice if Splunk shows
+   one. In some **Destination app** menus this app appears by its folder name,
+   `splunk_intadv`.
 
 2. Go to **Settings → Indexes** and click **New Index**.
 
@@ -64,15 +66,19 @@ the file you uploaded.
 5. Go to **Settings → Add Data** and choose **Upload**.
 
 6. Click **Select File**, browse to `data/access.zip` in the course
-   repository, and click **Open**. Splunk unpacks an archive for you. Click
-   **Next**.
+   repository, and click **Open**. Click **Next**.
 
-7. On **Set Source Type**, choose **Web > access_combined**.
+   Splunk warns *Preview is not supported for this archive file, but it can
+   still be indexed*. That is expected. Because there is no preview, an archive
+   has no **Set Source Type** screen.
 
-   Check the preview. Are the timestamps being read correctly, and does
-   `clientip` appear as a field? ________
+7. You are now on **Input Settings**. Under **Source type** click **Select**,
+   open **Select Source Type**, type `access_combined` in the filter and choose
+   it.
 
-8. Click **Next** to reach **Input Settings**.
+   Why must you not leave this on **Automatic**? ________
+
+8. Stay on **Input Settings** for the next two steps.
 
 9. For **Host**, choose **Segment in path** and enter **2**.
 
@@ -113,8 +119,10 @@ the file you uploaded.
     | `data/firewall.json` | `firewall` | `network` | `firewall` |
     | `data/trailmate_beta.log` | `trailmate_beta` | `apps` | `appserver` |
 
-14. **Select** each sourcetype on the **Set Source Type** screen — do not
-    create it. All seven are already in the list: `access_combined` and
+14. **Select** each sourcetype — do not create it. `secure.zip` is an archive,
+    so you pick its sourcetype on **Input Settings**, as in step 7. The single
+    files get a **Set Source Type** screen with a preview; for the JSON files
+    Splunk preselects `_json`, so you must change it. All seven are already in the list: `access_combined` and
     `linux_secure` are Splunk's own, and the five course sourcetypes are
     under **Custom** because the class app defines them. Type the name into
     the dropdown's filter box to find it, check the preview updates, then
@@ -146,7 +154,7 @@ the file you uploaded.
 
 ## Task 4 — Create the lookups
 
-Two CSVs turn identifiers into things a person recognises. Without them, half
+Three CSVs turn identifiers into things a person recognises. Without them, half
 the later labs return product codes instead of product names.
 
 > **Why everything here starts `hv_`.** If you took Fundamentals on this same
@@ -162,26 +170,34 @@ the later labs return product codes instead of product names.
     Table File**.
 
 18. Upload `data/hv_products.csv` into the **CLASS: Intermediate** app, with
-    destination filename `hv_products.csv`. Repeat for `data/hv_vendors.csv`.
+    destination filename `hv_products.csv`. Repeat for `data/hv_vendors.csv` and
+    `data/hv_http_status.csv`, keeping each file's own name.
 
 19. Go to **Lookup definitions** and click **New Lookup Definition**. Create
-    two, both **File-based**:
+    three, all **File-based**:
 
     | Name | File |
     | ---- | ---- |
     | `hv_products_lookup` | `hv_products.csv` |
     | `hv_vendors_lookup` | `hv_vendors.csv` |
+    | `hv_http_status_lookup` | `hv_http_status.csv` |
 
 20. Go to **Automatic lookups** and click **New Automatic Lookup**. Create
-    three:
+    four (`hv_http_status_lookup` gets none; Lab 13 uses it):
 
-    | Lookup table | Apply to sourcetype | Input | Output |
-    | ------------ | ------------------- | ----- | ------ |
-    | `hv_products_lookup` | `access_combined` | `productId` | `product_name`, `categoryId`, `price` |
-    | `hv_products_lookup` | `vendor_sales` | `Code` | `product_name`, `categoryId`, `price` |
-    | `hv_vendors_lookup` | `vendor_sales` | `VendorID` | `Vendor`, `VendorCity`, `VendorStateProvince`, `VendorCountry`, `Weight` |
+    | Name | Lookup table | Apply to sourcetype | Input | Output |
+    | ---- | ------------ | ------------------- | ----- | ------ |
+    | `products` | `hv_products_lookup` | `access_combined` | `productId` | `product_name`, `categoryId`, `price` |
+    | `products_by_code` | `hv_products_lookup` | `vendor_sales` | `Code` | `product_name`, `categoryId`, `price` |
+    | `vendors` | `hv_vendors_lookup` | `vendor_sales` | `VendorID` | `Vendor`, `VendorCity`, `VendorStateProvince`, `VendorCountry`, `Weight` |
+    | `products` | `hv_products_lookup` | `sales_entries` | `productId` | `product_name`, `categoryId` |
 
-21. Set the permissions on each to **This app only**, readable by everyone.
+    Leave the box to the right of each `=` empty. Use **Add another field** for
+    each extra output.
+
+21. New objects are **Private**. On each lookup table file, definition and
+    automatic lookup, click **Permissions** and choose **This app only**,
+    readable by everyone.
 
     Leave one of them Private and you will not notice for three labs. Lab 7
     comes back to why.
@@ -201,6 +217,13 @@ the later labs return product codes instead of product names.
     ```
 
     Country names? ________
+
+    ```
+    index=sales sourcetype=sales_entries
+    | stats sum(total) by product_name
+    ```
+
+    Product names again? ________
 
 ## Task 5 — Check the whole thing
 
@@ -269,9 +292,10 @@ A missing row means a mistyped name. A row that already has events means you
 are on an instance someone has loaded before; say so before you load this
 course's data on top of it.
 
-**Step 7** — Yes to both. `access_combined` is a built-in sourcetype, so
-Splunk already knows the combined log format and extracts `clientip`,
-`status`, `bytes` and the rest without being told.
+**Step 7** — With no preview you cannot see what Splunk guessed. A wrong
+sourcetype means wrong field extractions, and the data has to be reloaded.
+`access_combined` is built in, so Splunk extracts `clientip`, `status`, `bytes`
+and the rest without being told.
 
 **Step 12** — Three: `www1`, `www2` and `www3`. If the host shows as
 `access.zip` or `access`, the segment number was 0 or 1. Segment counting
@@ -281,7 +305,7 @@ starts at 1 on the first directory in the path.
 `index=security` later and expecting three hosts have usually mis-set the
 segment on this upload.
 
-**Step 22** — Yes to both, and these are the two checks worth doing properly.
+**Step 22** — Yes to all three, and these are the checks worth doing properly.
 A missing automatic lookup does not error; `stats count by` a field that does
 not exist returns no rows, which reads as "no purchases" rather than "the
 lookup is not applied".

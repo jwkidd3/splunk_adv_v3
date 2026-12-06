@@ -45,7 +45,9 @@ the timestamps and not just the counts.</p>
 <ol type="1">
 <li><p>Log in to Splunk at <a
 href="http://localhost:8000">http://localhost:8000</a> and switch to the
-<strong>CLASS: Intermediate</strong> app.</p></li>
+<strong>CLASS: Intermediate</strong> app. Close the usage-data notice if
+Splunk shows one. In some <strong>Destination app</strong> menus this
+app appears by its folder name, <code>splunk_intadv</code>.</p></li>
 <li><p>Go to <strong>Settings → Indexes</strong> and click <strong>New
 Index</strong>.</p></li>
 <li><p>Create five, accepting every default except the name:</p>
@@ -99,14 +101,19 @@ from, not the name of the file you uploaded.</p>
 <strong>Upload</strong>.</p></li>
 <li><p>Click <strong>Select File</strong>, browse to
 <code>data/access.zip</code> in the course repository, and click
-<strong>Open</strong>. Splunk unpacks an archive for you. Click
-<strong>Next</strong>.</p></li>
-<li><p>On <strong>Set Source Type</strong>, choose <strong>Web &gt;
-access_combined</strong>.</p>
-<p>Check the preview. Are the timestamps being read correctly, and does
-<code>clientip</code> appear as a field? ________</p></li>
-<li><p>Click <strong>Next</strong> to reach <strong>Input
-Settings</strong>.</p></li>
+<strong>Open</strong>. Click <strong>Next</strong>.</p>
+<p>Splunk warns <em>Preview is not supported for this archive file, but
+it can still be indexed</em>. That is expected. Because there is no
+preview, an archive has no <strong>Set Source Type</strong>
+screen.</p></li>
+<li><p>You are now on <strong>Input Settings</strong>. Under
+<strong>Source type</strong> click <strong>Select</strong>, open
+<strong>Select Source Type</strong>, type <code>access_combined</code>
+in the filter and choose it.</p>
+<p>Why must you not leave this on <strong>Automatic</strong>?
+________</p></li>
+<li><p>Stay on <strong>Input Settings</strong> for the next two
+steps.</p></li>
 <li><p>For <strong>Host</strong>, choose <strong>Segment in
 path</strong> and enter <strong>2</strong>.</p>
 <p>The path is <code>access/www1/access.log</code>. Segment 1 is
@@ -180,13 +187,16 @@ in directly.</p>
 </tr>
 </tbody>
 </table></li>
-<li><p><strong>Select</strong> each sourcetype on the <strong>Set Source
-Type</strong> screen — do not create it. All seven are already in the
-list: <code>access_combined</code> and <code>linux_secure</code> are
-Splunk's own, and the five course sourcetypes are under
-<strong>Custom</strong> because the class app defines them. Type the
-name into the dropdown's filter box to find it, check the preview
-updates, then <strong>Next</strong>.</p>
+<li><p><strong>Select</strong> each sourcetype — do not create it.
+<code>secure.zip</code> is an archive, so you pick its sourcetype on
+<strong>Input Settings</strong>, as in step 7. The single files get a
+<strong>Set Source Type</strong> screen with a preview; for the JSON
+files Splunk preselects <code>_json</code>, so you must change it. All
+seven are already in the list: <code>access_combined</code> and
+<code>linux_secure</code> are Splunk's own, and the five course
+sourcetypes are under <strong>Custom</strong> because the class app
+defines them. Type the name into the dropdown's filter box to find it,
+check the preview updates, then <strong>Next</strong>.</p>
 <blockquote>
 <p><strong>Do not use Save As here</strong>, even though Fundamentals
 Lab 1 has you create a sourcetype that way. There it is the only option.
@@ -211,7 +221,7 @@ servers. Confirm after loading:</p>
 — Lab 8 is where you extract its fields.</p></li>
 </ol>
 <h2 id="task-4--create-the-lookups">Task 4 — Create the lookups</h2>
-<p>Two CSVs turn identifiers into things a person recognises. Without
+<p>Three CSVs turn identifiers into things a person recognises. Without
 them, half the later labs return product codes instead of product
 names.</p>
 <blockquote>
@@ -231,9 +241,11 @@ and click <strong>New Lookup Table File</strong>.</p></li>
 <li><p>Upload <code>data/hv_products.csv</code> into the <strong>CLASS:
 Intermediate</strong> app, with destination filename
 <code>hv_products.csv</code>. Repeat for
-<code>data/hv_vendors.csv</code>.</p></li>
+<code>data/hv_vendors.csv</code> and
+<code>data/hv_http_status.csv</code>, keeping each file's own
+name.</p></li>
 <li><p>Go to <strong>Lookup definitions</strong> and click <strong>New
-Lookup Definition</strong>. Create two, both
+Lookup Definition</strong>. Create three, all
 <strong>File-based</strong>:</p>
 <table>
 <thead>
@@ -251,13 +263,19 @@ Lookup Definition</strong>. Create two, both
 <td><code>hv_vendors_lookup</code></td>
 <td><code>hv_vendors.csv</code></td>
 </tr>
+<tr>
+<td><code>hv_http_status_lookup</code></td>
+<td><code>hv_http_status.csv</code></td>
+</tr>
 </tbody>
 </table></li>
 <li><p>Go to <strong>Automatic lookups</strong> and click <strong>New
-Automatic Lookup</strong>. Create three:</p>
+Automatic Lookup</strong>. Create four
+(<code>hv_http_status_lookup</code> gets none; Lab 13 uses it):</p>
 <table>
 <thead>
 <tr>
+<th>Name</th>
 <th>Lookup table</th>
 <th>Apply to sourcetype</th>
 <th>Input</th>
@@ -266,6 +284,7 @@ Automatic Lookup</strong>. Create three:</p>
 </thead>
 <tbody>
 <tr>
+<td><code>products</code></td>
 <td><code>hv_products_lookup</code></td>
 <td><code>access_combined</code></td>
 <td><code>productId</code></td>
@@ -273,6 +292,7 @@ Automatic Lookup</strong>. Create three:</p>
 <code>price</code></td>
 </tr>
 <tr>
+<td><code>products_by_code</code></td>
 <td><code>hv_products_lookup</code></td>
 <td><code>vendor_sales</code></td>
 <td><code>Code</code></td>
@@ -280,6 +300,7 @@ Automatic Lookup</strong>. Create three:</p>
 <code>price</code></td>
 </tr>
 <tr>
+<td><code>vendors</code></td>
 <td><code>hv_vendors_lookup</code></td>
 <td><code>vendor_sales</code></td>
 <td><code>VendorID</code></td>
@@ -287,9 +308,20 @@ Automatic Lookup</strong>. Create three:</p>
 <code>VendorStateProvince</code>, <code>VendorCountry</code>,
 <code>Weight</code></td>
 </tr>
+<tr>
+<td><code>products</code></td>
+<td><code>hv_products_lookup</code></td>
+<td><code>sales_entries</code></td>
+<td><code>productId</code></td>
+<td><code>product_name</code>, <code>categoryId</code></td>
+</tr>
 </tbody>
-</table></li>
-<li><p>Set the permissions on each to <strong>This app only</strong>,
+</table>
+<p>Leave the box to the right of each <code>=</code> empty. Use
+<strong>Add another field</strong> for each extra output.</p></li>
+<li><p>New objects are <strong>Private</strong>. On each lookup table
+file, definition and automatic lookup, click
+<strong>Permissions</strong> and choose <strong>This app only</strong>,
 readable by everyone.</p>
 <p>Leave one of them Private and you will not notice for three labs. Lab
 7 comes back to why.</p></li>
@@ -300,7 +332,10 @@ readable by everyone.</p>
 ________</p>
 <pre><code>index=sales sourcetype=vendor_sales
 | stats count by VendorCountry</code></pre>
-<p>Country names? ________</p></li>
+<p>Country names? ________</p>
+<pre><code>index=sales sourcetype=sales_entries
+| stats sum(total) by product_name</code></pre>
+<p>Product names again? ________</p></li>
 </ol>
 <h2 id="task-5--check-the-whole-thing">Task 5 — Check the whole
 thing</h2>
@@ -386,10 +421,11 @@ than twice:</p>
 <p>A missing row means a mistyped name. A row that already has events
 means you are on an instance someone has loaded before; say so before
 you load this course's data on top of it.</p>
-<p><strong>Step 7</strong> — Yes to both. <code>access_combined</code>
-is a built-in sourcetype, so Splunk already knows the combined log
-format and extracts <code>clientip</code>, <code>status</code>,
-<code>bytes</code> and the rest without being told.</p>
+<p><strong>Step 7</strong> — With no preview you cannot see what Splunk
+guessed. A wrong sourcetype means wrong field extractions, and the data
+has to be reloaded. <code>access_combined</code> is built in, so Splunk
+extracts <code>clientip</code>, <code>status</code>, <code>bytes</code>
+and the rest without being told.</p>
 <p><strong>Step 12</strong> — Three: <code>www1</code>,
 <code>www2</code> and <code>www3</code>. If the host shows as
 <code>access.zip</code> or <code>access</code>, the segment number was 0
@@ -399,7 +435,7 @@ path.</p>
 <code>www2</code>, <code>www3</code> and <code>mailsv</code>. People
 running <code>index=security</code> later and expecting three hosts have
 usually mis-set the segment on this upload.</p>
-<p><strong>Step 22</strong> — Yes to both, and these are the two checks
+<p><strong>Step 22</strong> — Yes to all three, and these are the checks
 worth doing properly. A missing automatic lookup does not error;
 <code>stats count by</code> a field that does not exist returns no rows,
 which reads as "no purchases" rather than "the lookup is not
