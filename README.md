@@ -79,7 +79,7 @@ bash scripts/start-splunk.sh
 bash scripts/setup-class.sh
 ```
 
-On Windows use `scripts\start-splunk.bat` and `scripts\setup-class.bat`. No Python is needed to load.
+Each student runs their own Splunk, and runs `start-splunk` then `setup-class` at the start of Lab 1 (on Windows, the `.bat` versions). No Python is needed to load.
 
 - `setup-class` installs the class app (sourcetypes, extractions, data models) and restarts Splunk. Students then create indexes and load data in Lab 1.
 - `load-all-data` does all of Lab 1 for them (also use it before `validate_labs.py`).

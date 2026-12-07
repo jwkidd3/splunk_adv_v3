@@ -183,6 +183,8 @@ def main():
     for path in files:
         name = os.path.basename(path)
         text = open(path, encoding="utf-8").read()
+        # shell blocks are not SPL, and their closing fence would mis-pair
+        text = re.sub(r"[ \t]*```(?:bash|bat)\n.*?```[ \t]*\n", "", text, flags=re.S)
         blocks = FENCE.findall(text)
         print(f"\n{name}  ({len(blocks)} blocks)")
         units = []

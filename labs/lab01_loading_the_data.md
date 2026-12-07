@@ -8,7 +8,7 @@ Every other lab in this course searches the data you are about to load. Get
 this one right and the rest work; get an index or a sourcetype name wrong and
 you will spend Lab 2 debugging a typo.
 
-> Your instructor has already installed the class app. Part of what it
+> You start your own Splunk and install the class app first. Part of what it
 > carries has to be there **before** a sourcetype's first event lands:
 > Splunk works out the timestamp and where one event ends as it indexes, and
 > writes the result into the index. Get those wrong and no later fix repairs
@@ -22,6 +22,28 @@ you will spend Lab 2 debugging a typo.
 > search-time too, so a mistake in Task 4 costs you a correction. A mistake
 > in Task 2 or 3 costs you a reload, which is why Task 5 checks the
 > timestamps and not just the counts.
+
+## Before you start
+
+With Docker Desktop running, open a terminal in the course folder and run both
+commands, in this order. Do this **before** loading any data.
+
+Windows:
+
+```bat
+scripts\start-splunk.bat
+scripts\setup-class.bat
+```
+
+Mac or Linux:
+
+```bash
+bash scripts/start-splunk.sh
+bash scripts/setup-class.sh
+```
+
+The second one finishes with **Ready**. It installs the class app and restarts
+Splunk, and loads no data.
 
 ## Task 1 — Create the indexes
 

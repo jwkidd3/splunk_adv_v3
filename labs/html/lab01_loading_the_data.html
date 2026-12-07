@@ -30,11 +30,12 @@ create every object in this app.</p>
 load. Get this one right and the rest work; get an index or a sourcetype
 name wrong and you will spend Lab 2 debugging a typo.</p>
 <blockquote>
-<p>Your instructor has already installed the class app. Part of what it
-carries has to be there <strong>before</strong> a sourcetype's first
-event lands: Splunk works out the timestamp and where one event ends as
-it indexes, and writes the result into the index. Get those wrong and no
-later fix repairs them — you delete the data and load it again.</p>
+<p>You start your own Splunk and install the class app first. Part of
+what it carries has to be there <strong>before</strong> a sourcetype's
+first event lands: Splunk works out the timestamp and where one event
+ends as it indexes, and writes the result into the index. Get those
+wrong and no later fix repairs them — you delete the data and load it
+again.</p>
 <p>The rest of the app is search-time and could have been added at any
 point: the authentication logs' field extractions, JSON field discovery,
 and the two data models.</p>
@@ -43,6 +44,18 @@ search-time too, so a mistake in Task 4 costs you a correction. A
 mistake in Task 2 or 3 costs you a reload, which is why Task 5 checks
 the timestamps and not just the counts.</p>
 </blockquote>
+<h2 id="before-you-start">Before you start</h2>
+<p>With Docker Desktop running, open a terminal in the course folder and
+run both commands, in this order. Do this <strong>before</strong>
+loading any data.</p>
+<p>Windows:</p>
+<pre class="bat"><code>scripts\start-splunk.bat
+scripts\setup-class.bat</code></pre>
+<p>Mac or Linux:</p>
+<pre class="bash"><code>bash scripts/start-splunk.sh
+bash scripts/setup-class.sh</code></pre>
+<p>The second one finishes with <strong>Ready</strong>. It installs the
+class app and restarts Splunk, and loads no data.</p>
 <h2 id="task-1--create-the-indexes">Task 1 — Create the indexes</h2>
 <ol type="1">
 <li><p>Log in to Splunk at <a
