@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs INSIDE the Splunk container. Do not run it directly: use
-# tools/load_data.sh (Mac/Linux) or tools/load_data.bat (Windows), which copy
+# scripts/setup-class.sh (Mac/Linux) or scripts/setup-class.bat (Windows), which copy
 # conf/ and data/ to /tmp/course and call this.
 set -euo pipefail
 
@@ -85,7 +85,7 @@ Students build those in Lab 1:
   labs/lab01_loading_the_data.md
 
 To reach that end state yourself, for validation or to rescue a student:
-  scripts/load-data.sh   (Windows: scripts\load-data.bat)
+  scripts/load-all-data.sh   (Windows: scripts\load-all-data.bat)
 DONE
   exit 0
 fi

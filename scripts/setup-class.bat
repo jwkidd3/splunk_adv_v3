@@ -1,7 +1,7 @@
 @echo off
-REM Windows version of load_data.sh.
-REM   tools\load_data.bat               class app only (students then do Lab 1)
-REM   tools\load_data.bat --with-data   also do everything Lab 1 does
+REM Windows version of setup-class.sh.
+REM   scripts\setup-class.bat               class app only (students then do Lab 1)
+REM   scripts\setup-class.bat --with-data   also do everything Lab 1 does
 setlocal
 if "%CONTAINER%"=="" set CONTAINER=splunk
 set "ROOT=%~dp0.."

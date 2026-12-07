@@ -8,10 +8,10 @@
 # It does NOT create the indexes, load the data, or create the lookups.
 # Students do all three themselves in Lab 1.
 #
-#   tools/load_data.sh                 # instructor setup, run before class
-#   tools/load_data.sh --with-data     # also do everything Lab 1 does
-#   tools/load_data.sh --with-data --append   # add rather than replace
-#   CONTAINER=mysplunk tools/load_data.sh
+#   scripts/setup-class.sh                 # instructor setup, run before class
+#   scripts/setup-class.sh --with-data     # also do everything Lab 1 does
+#   scripts/setup-class.sh --with-data --append   # add rather than replace
+#   CONTAINER=mysplunk scripts/setup-class.sh
 #
 # --with-data reaches the state a student has at the end of Lab 1. Use it to
 # validate the course (tools/validate_labs.py needs loaded data) or to rescue

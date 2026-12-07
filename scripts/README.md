@@ -5,7 +5,8 @@ Container helpers. Splunk runs in Docker as container `splunk` (image `splunk/sp
 | Task | Mac/Linux | Windows |
 |------|-----------|---------|
 | Start | `bash start-splunk.sh` | `start-splunk.bat` |
-| Load all course data (does Lab 1 for you) | `bash load-data.sh` | `load-data.bat` |
+| Before class: install the class app, no data (students then do Lab 1) | `bash setup-class.sh` | `setup-class.bat` |
+| Instead of Lab 1: load everything | `bash load-all-data.sh` | `load-all-data.bat` |
 | Stop (keeps data) | `bash stop-splunk.sh` | `stop-splunk.bat` |
 | Reset (deletes everything) | `bash cleanup-splunk.sh` | `cleanup-splunk.bat` |
 | Pull course updates | `bash update-course.sh` | `update-course.bat` |

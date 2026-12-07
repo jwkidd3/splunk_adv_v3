@@ -45,7 +45,7 @@ echo.
 echo To start fresh:
 echo   1. start-splunk.bat
 echo   2. generate-data.bat
-echo   3. load-data.bat
+echo   3. load-all-data.bat
 echo ==========================================
 
 pause
