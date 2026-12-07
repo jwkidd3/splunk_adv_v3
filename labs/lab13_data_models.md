@@ -16,8 +16,9 @@ activity and has no intention of learning SPL.
 
 1. Go to **Settings → Data models** and click **New Data Model**.
 
-   > Two models are already listed, `Harborview_Web` and
-   > `Harborview_Authentication`. Those ship with the course and are what
+   > Two models are already listed, **Harborview Web** and
+   > **Harborview Authentication** (IDs `Harborview_Web` and
+   > `Harborview_Authentication`). Those ship with the course and are what
    > Module 14 demonstrates `datamodel` and `tstats` against. Leave them
    > alone; you are building your own.
 
@@ -76,6 +77,9 @@ activity and has no intention of learning SPL.
 
 15. Under `Failed requests`, add a child named `Removals` with constraints
     `action=remove`. Preview and save.
+
+    > This preview shows **0 events**, and that is expected: every removal in the
+    > course data succeeded (`status=200`).
 
 16. Try giving `Purchases` a constraint of `status>=500`. Preview it. What
     happens, and what does that tell you about how children inherit?

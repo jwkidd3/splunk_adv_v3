@@ -64,7 +64,8 @@ access/www3/access.log
 You want each event's `host` to be the server it came from, not the name of
 the file you uploaded.
 
-5. Go to **Settings → Add Data** and choose **Upload**.
+5. Go to **Settings → Add Data** and choose **Upload**. If a **Welcome**
+   tour box appears first, click **Skip**.
 
 6. Click **Select File**, browse to `data/access.zip` in the course
    repository, and click **Open**. Click **Next**.

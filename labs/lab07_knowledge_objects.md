@@ -85,8 +85,8 @@ Answer before you start.
 
 ## Task 4 — Why permissions matter in practice
 
-17. In **All configurations**, set **Owner** to *Any*, **App** to *All* and
-    **Configuration source** to *Visible in the App*, and filter on `products`.
+17. In **All configurations**, set **Owner** to *Any* and **App** to *All*
+    (**Configuration source** greys out), and filter on `products`.
 
     You should find the lookup definition and the automatic lookup bound to
     `access_combined`. (The CSV file itself is listed separately, under

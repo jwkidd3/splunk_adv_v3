@@ -52,7 +52,7 @@ can only see <strong>indexed</strong> fields: <code>host</code>,
 <li><p>Counts per day per host work, because <code>_time</code> is
 indexed.</p>
 <pre><code>| tstats count where index=web sourcetype=access_combined by _time span=1d, host</code></pre></li>
-<li><p>Save the second search as <strong>L18S1</strong>.</p></li>
+<li><p>Save the step 4 search as <strong>L18S1</strong>.</p></li>
 </ol>
 <h2 id="task-2--tstats-on-a-data-model">Task 2 — tstats on a data
 model</h2>
@@ -76,9 +76,9 @@ Acceleration</strong>.</p></li>
 <li><p>Tick <strong>Accelerate</strong>, set <strong>Summary
 Range</strong> to <strong>7 Days</strong>, and save.</p></li>
 <li><p>Open the model's row (the <strong>&gt;</strong> at the left) and
-watch the <strong>Acceleration</strong> status, clicking
-<strong>Update</strong> to refresh it, until it reports 100% complete.
-This can take about ten minutes. Until it does, the next search returns
+watch the <strong>Acceleration</strong> status, reloading the page and
+reopening the row to refresh it, until it reports 100% complete. This
+can take about ten minutes. Until it does, the next search returns
 partial results.</p></li>
 <li><p>Run both forms, over <strong>Last 7 days</strong>.</p>
 <pre><code>| tstats summariesonly=true count from datamodel=Harborview_Web by Web.action</code></pre>

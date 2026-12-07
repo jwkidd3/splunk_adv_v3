@@ -70,7 +70,7 @@ account belongs to. The firewall data knows departments. It calls the account
    count. Which accounts disappeared, and is that what you want here?
    ______________________
 
-8. Save as **L15S2**.
+8. Put `type=left` back, then save as **L15S2**.
 
 > **The limit that matters.** `join` has the same 10,000-row subsearch ceiling
 > as Lab 14, and the same silent truncation. On anything large this is the

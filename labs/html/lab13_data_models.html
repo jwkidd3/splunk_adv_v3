@@ -40,11 +40,12 @@ dataset</h2>
 <li><p>Go to <strong>Settings → Data models</strong> and click
 <strong>New Data Model</strong>.</p>
 <blockquote>
-<p>Two models are already listed, <code>Harborview_Web</code> and
-<code>Harborview_Authentication</code>. Those ship with the course and
-are what Module 14 demonstrates <code>datamodel</code> and
-<code>tstats</code> against. Leave them alone; you are building your
-own.</p>
+<p>Two models are already listed, <strong>Harborview Web</strong> and
+<strong>Harborview Authentication</strong> (IDs
+<code>Harborview_Web</code> and <code>Harborview_Authentication</code>).
+Those ship with the course and are what Module 14 demonstrates
+<code>datamodel</code> and <code>tstats</code> against. Leave them
+alone; you are building your own.</p>
 </blockquote></li>
 <li><p>Title: <code>Store Activity</code>. Leave the auto-filled ID
 alone — it cannot be blank. Set App to <strong>splunk_adv</strong>.
@@ -128,7 +129,12 @@ ______________________</p></li>
 <code>status&gt;=400</code>. Preview and save.</p></li>
 <li><p>Under <code>Failed requests</code>, add a child named
 <code>Removals</code> with constraints <code>action=remove</code>.
-Preview and save.</p></li>
+Preview and save.</p>
+<blockquote>
+<p>This preview shows <strong>0 events</strong>, and that is expected:
+every removal in the course data succeeded
+(<code>status=200</code>).</p>
+</blockquote></li>
 <li><p>Try giving <code>Purchases</code> a constraint of
 <code>status&gt;=500</code>. Preview it. What happens, and what does
 that tell you about how children inherit?</p>

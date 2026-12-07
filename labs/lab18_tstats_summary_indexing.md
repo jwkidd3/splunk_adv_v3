@@ -46,7 +46,7 @@ summary you wrote yourself.
    | tstats count where index=web sourcetype=access_combined by _time span=1d, host
    ```
 
-5. Save the second search as **L18S1**.
+5. Save the step 4 search as **L18S1**.
 
 ## Task 2 — tstats on a data model
 
@@ -77,8 +77,8 @@ summary you wrote yourself.
 11. Tick **Accelerate**, set **Summary Range** to **7 Days**, and save.
 
 12. Open the model's row (the **>** at the left) and watch the
-    **Acceleration** status, clicking **Update** to refresh it, until it reports
-    100% complete. This can take about ten minutes. Until it does, the next search returns partial results.
+    **Acceleration** status, reloading the page and reopening the row to refresh
+    it, until it reports 100% complete. This can take about ten minutes. Until it does, the next search returns partial results.
 
 13. Run both forms, over **Last 7 days**.
 

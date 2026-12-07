@@ -55,7 +55,8 @@ compared with the category it belongs to.</p>
 <li><p>Why is <code>stats sum(total) by product_name</code> alone unable
 to produce the share?</p>
 <hr /></li>
-<li><p>Save as <strong>L17S1</strong>.</p></li>
+<li><p>Run the step 1 search again and save it as
+<strong>L17S1</strong>.</p></li>
 </ol>
 <h2
 id="task-2--running-totals-and-moving-averages-with-streamstats">Task 2
@@ -80,7 +81,8 @@ average do to the daily noise?</p>
 | where revenue&gt;upper</code></pre>
 <p>Which day stands out, and by roughly how much?
 ______________________</p></li>
-<li><p>Save as <strong>L17S2</strong>.</p></li>
+<li><p>Run the step 6 search again and save it as
+<strong>L17S2</strong>.</p></li>
 </ol>
 <h2 id="task-3--per-group-sequences">Task 3 — Per-group sequences</h2>
 <p><strong>Scenario:</strong> security wants to know how long it takes a
@@ -135,7 +137,8 @@ channel sold and count them.</p>
 by only two channels? ______________________</p></li>
 <li><p>When would you prefer <code>values()</code> over
 <code>list()</code>? ______________________</p></li>
-<li><p>Save as <strong>L17S5</strong>.</p></li>
+<li><p>Run the step 17 search again and save it as
+<strong>L17S5</strong>.</p></li>
 </ol>
 <h2 id="task-6--locating-addresses">Task 6 — Locating addresses</h2>
 <p><strong>Scenario:</strong> where in the world are the people buying
@@ -148,7 +151,8 @@ addresses.</p>
 | iplocation clientip
 | stats count by Country
 | sort - count</code></pre>
-<p>Check the Fields sidebar for <code>City</code>, <code>Region</code>,
+<p>Then run just the first two lines and check the Fields sidebar on the
+<strong>Events</strong> tab for <code>City</code>, <code>Region</code>,
 <code>lat</code> and <code>lon</code>.</p></li>
 <li><p>Plot them. Change the visualization to <strong>Cluster
 Map</strong> if it does not appear automatically.</p>

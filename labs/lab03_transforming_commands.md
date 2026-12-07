@@ -100,7 +100,7 @@ VendorID ranges carry meaning:
 
 ## Task 3 — Employee web usage over time
 
-17. Click **Search** to clear the formatting you set in Task 2.
+17. Click the **Search** (magnifying glass) icon in the left navigation to clear the formatting you set in Task 2.
 
 18. Over **Last 24 hours**, time-chart proxy traffic by category.
 

@@ -81,6 +81,9 @@ evidence from the Job Inspector rather than intuition.
 
    `scanCount` ________
 
+   With the optimizer off, the **Events** tab and the Job Inspector's result
+   total still show the unfiltered events. Read `scanCount` only.
+
    What did the optimizer do for you in step 6? ______________________
 
 8. Finally, put something between the base search and the filter that the
@@ -215,7 +218,8 @@ like Verbose; add a `| stats` and it behaves like Fast. Measured over
 Absolute timings move from run to run; the pattern does not. Smart tracks
 Verbose on the first row and Fast on the second.
 
-**Step 10** — `command.search.kv`, field extraction. Verbose extracts every
+**Step 10** — `command.search.kv`, field extraction. (`command.timeliner`,
+which draws the timeline, may be a larger row.) Verbose extracts every
 field it can find whether you asked for it or not. At this volume it is only
 milliseconds, so compare it with Fast, where it all but disappears.
 

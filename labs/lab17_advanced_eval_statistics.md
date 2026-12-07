@@ -40,7 +40,7 @@ detection.
 4. Why is `stats sum(total) by product_name` alone unable to produce the share?
    ______________________
 
-5. Save as **L17S1**.
+5. Run the step 1 search again and save it as **L17S1**.
 
 ## Task 2 — Running totals and moving averages with streamstats
 
@@ -70,7 +70,7 @@ detection.
 
    Which day stands out, and by roughly how much? ______________________
 
-9. Save as **L17S2**.
+9. Run the step 6 search again and save it as **L17S2**.
 
 ## Task 3 — Per-group sequences
 
@@ -143,7 +143,7 @@ login to follow their first.
 
 19. When would you prefer `values()` over `list()`? ______________________
 
-20. Save as **L17S5**.
+20. Run the step 17 search again and save it as **L17S5**.
 
 ## Task 6 — Locating addresses
 
@@ -159,7 +159,8 @@ is the blocked inbound firewall traffic coming from?
     | sort - count
     ```
 
-    Check the Fields sidebar for `City`, `Region`, `lat` and `lon`.
+    Then run just the first two lines and check the Fields sidebar on the
+    **Events** tab for `City`, `Region`, `lat` and `lon`.
 
 22. Plot them. Change the visualization to **Cluster Map** if it does not
     appear automatically.

@@ -132,6 +132,9 @@ worse.</p>
 | noop search_optimization=false
 | search action=purchase status=200</code></pre>
 <p><code>scanCount</code> ________</p>
+<p>With the optimizer off, the <strong>Events</strong> tab and the Job
+Inspector's result total still show the unfiltered events. Read
+<code>scanCount</code> only.</p>
 <p>What did the optimizer do for you in step 6?
 ______________________</p></li>
 <li><p>Finally, put something between the base search and the filter
@@ -282,9 +285,10 @@ like Fast. Measured over <strong>Last 7 days</strong>:</p>
 <p>Absolute timings move from run to run; the pattern does not. Smart
 tracks Verbose on the first row and Fast on the second.</p>
 <p><strong>Step 10</strong> — <code>command.search.kv</code>, field
-extraction. Verbose extracts every field it can find whether you asked
-for it or not. At this volume it is only milliseconds, so compare it
-with Fast, where it all but disappears.</p>
+extraction. (<code>command.timeliner</code>, which draws the timeline,
+may be a larger row.) Verbose extracts every field it can find whether
+you asked for it or not. At this volume it is only milliseconds, so
+compare it with Fast, where it all but disappears.</p>
 <p><strong>Step 13</strong> — <code>scanCount</code> is the number that
 matters: about 1,700 for the leading wildcard against under 100 for the
 trailing one, roughly twenty times the work. The elapsed times are near

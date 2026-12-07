@@ -60,7 +60,7 @@ The device is buried in the user-agent string.
 7. Remove `\s*$` from the regex and run it again. What changes, and why does
    anchoring to the end of the line matter here? ______________________
 
-8. Save as **L16S2**.
+8. Put `\s*$` back, then save as **L16S2**.
 
 ## Task 3 — Parse a format Splunk does not understand
 
@@ -157,7 +157,7 @@ exposing usernames or full source addresses.
     Do the counts agree? ________ Which of the two would you rather maintain,
     and why? ______________________
 
-18. Save as **L16S5**.
+18. Run the step 16 search again and save it as **L16S5**.
 
 ## The saved searches
 
